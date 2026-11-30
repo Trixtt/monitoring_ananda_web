@@ -36,6 +36,9 @@
           </span>
           <p class="font-title-lg text-deep-navy dark:text-ice-white mb-1">{{ nav.label }}</p>
           <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-3">{{ nav.desc }}</p>
+          <p v-if="nav.to === '/orangtua/monitoring'" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1 mb-3">
+            {{ data?.ringkasSikap?.jumlahCatatan ?? 0 }} catatan kejadian
+          </p>
           <p class="font-label-sm text-dark-teal dark:text-light-teal flex items-center gap-1 mt-auto">
             Lihat
             <span class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
