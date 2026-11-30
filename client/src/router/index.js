@@ -39,7 +39,7 @@ const routes = [
       { path: 'orangtua/nilai', name: 'ortu-nilai', component: () => import('../views/orangtua/OrtuNilai.vue'), meta: { roles: ['orang_tua'], title: 'Nilai Akademik' } },
       { path: 'orangtua/nilai/:mapel', name: 'ortu-nilai-detail', component: () => import('../views/orangtua/OrtuNilaiDetail.vue'), meta: { roles: ['orang_tua'], title: 'Nilai Mata Pelajaran' } },
       { path: 'orangtua/monitoring', name: 'ortu-monitoring', component: () => import('../views/orangtua/OrtuMonitoring.vue'), meta: { roles: ['orang_tua'], title: 'Monitor Anak' } },
-      { path: 'orangtua/sikap', name: 'ortu-sikap', component: () => import('../views/orangtua/OrtuSikap.vue'), meta: { roles: ['orang_tua'], title: 'Catatan Sikap' } },
+      { path: 'orangtua/sikap', redirect: '/orangtua/monitoring' },
       { path: 'orangtua/rekap', name: 'ortu-rekap', component: () => import('../views/orangtua/OrtuRekap.vue'), meta: { roles: ['orang_tua'], title: 'Rekap Perkembangan' } },
 
       { path: 'admin', name: 'admin-dashboard', component: () => import('../views/admin/AdminDashboard.vue'), meta: { roles: ['admin'], title: 'Dashboard Admin' } },
