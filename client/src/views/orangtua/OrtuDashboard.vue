@@ -97,7 +97,10 @@ const statCards = computed(() => {
   let catatanSikap = null
   if (!abk) {
     const jumlah = ringkas.jumlahCatatan ?? 0
-    catatanSikap = jumlah > 0 ? `${jumlah} catatan` : 'Belum ada catatan kejadian pada periode ini.'
+    const penjelasan = 'Skor dihitung dari catatan kejadian yang tersimpan, bukan penilaian harian.'
+    catatanSikap = jumlah > 0
+      ? `${jumlah} catatan. ${penjelasan}`
+      : `0 catatan. Belum ada catatan kejadian pada periode ini. ${penjelasan}`
   }
   return [
     {

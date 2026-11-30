@@ -256,7 +256,7 @@ npm run db:migrate --prefix server
 
 **Kontrak API yang berubah**
 
-- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, kategori, jenis?, catatan?, tanggal? }] }`. Tujuh kategori baku wajib `jenis: "sosial"`; `Lainnya` wajib `jenis` (`sosial`/`spiritual`) dan `catatan`.
+- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, kategori, jenis?, catatan?, tanggal? }] }`. Tujuh kategori baku otomatis menggunakan aspek Sosial; request dengan aspek Spiritual untuk kategori tersebut ditolak. Kategori `Lainnya` wajib memilih aspek Sosial atau Spiritual dan mengisi keterangan.
 - `GET /api/guru/sikap/:siswaId` → `list` berisi `{ id, tanggal, kategori, aspek, keterangan }`
 - `GET /api/ortu/sikap` → `ringkas: { nilai, jumlahCatatan, tanpaCatatan }` dan `list` berisi catatan (tanpa `guruId`)
 - `GET /api/ortu/monitoring` → `sikap` dikelompokkan per tanggal: `{ tanggal, daftar: [...] }`
