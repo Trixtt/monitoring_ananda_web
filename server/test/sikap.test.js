@@ -96,7 +96,7 @@ describe('konfigurasi catatan sikap', () => {
   test('aspek sosial dan spiritual tidak dibuat dua nilai sikap', () => {
     const catatan = [
       { kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', pengurangan: 5 },
-      { kategori: 'Tidak sopan kepada guru', jenis: 'spiritual', pengurangan: 10 }
+      { kategori: 'Lainnya', jenis: 'spiritual', pengurangan: 10 }
     ]
     assert.equal(hitungNilaiSikap(catatan), 85)
   })
@@ -123,6 +123,32 @@ describe('validator sikapBulkSchema', () => {
     })
     assert.equal(tanpaKeterangan.success, false)
     assert.ok(tanpaKeterangan.error.issues.some((i) => i.path.includes('catatan')))
+  })
+
+  test('kategori baku hanya menerima aspek Sosial', () => {
+    for (const kategori of KATEGORI_SIKAP.filter((item) => item !== 'Lainnya')) {
+      const hasil = sikapBulkSchema.safeParse({
+        daftar: [{ siswaId: 5, kategori, jenis: 'sosial' }]
+      })
+      assert.equal(hasil.success, true, kategori)
+    }
+  })
+
+  test('kategori baku menolak aspek Spiritual', () => {
+    const hasil = sikapBulkSchema.safeParse({
+      daftar: [{ siswaId: 5, kategori: 'Berkelahi dengan teman', jenis: 'spiritual' }]
+    })
+    assert.equal(hasil.success, false)
+    assert.ok(hasil.error.issues.some((i) => i.path.includes('jenis')))
+  })
+
+  test('kategori Lainnya menerima Sosial atau Spiritual bila keterangan diisi', () => {
+    for (const jenis of ['sosial', 'spiritual']) {
+      const hasil = sikapBulkSchema.safeParse({
+        daftar: [{ siswaId: 5, kategori: 'Lainnya', jenis, catatan: 'Perilaku lain' }]
+      })
+      assert.equal(hasil.success, true, jenis)
+    }
   })
 
   test('kategori di luar daftar dan aspek selain sosial/spiritual ditolak', () => {
@@ -241,13 +267,14 @@ describe('guruSikapBulk', () => {
     assert.equal(dibuat.length, 1)
   })
 
-  test('Bolos terhubung ke presensi alpa dan mengambil tahun ajaran dari presensi', async () => {
+  test('Bolos terhubung ke presensi alpa yang cocok pada siswa, tanggal, dan tahun ajaran', async () => {
     siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
     ganti(Kehadiran, 'findOne', async (opsi) => {
       assert.equal(opsi.where.siswaId, 5)
       assert.equal(opsi.where.status, 'alpa')
       assert.equal(opsi.where.tanggal, '2025-10-15')
-      return { id: 77, siswaId: 5, tanggal: '2025-10-15', tahunAjaranId: 10, status: 'alpa' }
+      assert.equal(opsi.where.tahunAjaranId, 9)
+      return { id: 77, siswaId: 5, tanggal: '2025-10-15', tahunAjaranId: 9, status: 'alpa' }
     })
     ganti(Sikap, 'findOne', async () => null)
     const dibuat = []
@@ -268,8 +295,98 @@ describe('guruSikapBulk', () => {
     assert.equal(res.statusCode, 200)
     assert.equal(dibuat.length, 1)
     assert.equal(dibuat[0].kehadiranId, 77)
-    assert.equal(dibuat[0].tahunAjaranId, 10)
+    assert.equal(dibuat[0].tahunAjaranId, 9)
     assert.equal(dibuat[0].pengurangan, 0)
+  })
+
+  test('Bolos ditolak bila presensi alpa berasal dari tahun ajaran lain', async () => {
+    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
+    ganti(Kehadiran, 'findOne', async () => ({ id: 77, tahunAjaranId: 10, status: 'alpa', tanggal: '2025-10-15' }))
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
+    })
+
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /tahun ajaran aktif/)
+    assert.equal(dibuat, 0)
+  })
+
+  test('Bolos ditolak bila tahunAjaranId presensi kosong', async () => {
+    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
+    ganti(Kehadiran, 'findOne', async () => ({ id: 77, tahunAjaranId: null, status: 'alpa', tanggal: '2025-10-15' }))
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
+    })
+
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /tahun ajaran aktif/)
+    assert.equal(dibuat, 0)
+  })
+
+  test('tanggal kejadian di luar semester aktif ditolak', async () => {
+    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
+    })
+
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: { daftar: [{ siswaId: 5, kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', tanggal: '2026-01-15' }] }
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /luar periode/)
+    assert.equal(dibuat, 0)
+  })
+
+  test('controller menolak aspek Spiritual untuk kategori baku', async () => {
+    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
+    })
+
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: { daftar: [{ siswaId: 5, kategori: 'Berkelahi dengan teman', jenis: 'spiritual', tanggal: '2025-10-15' }] }
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /aspek Sosial/)
+    assert.equal(dibuat, 0)
   })
 
   test('Bolos ditolak bila tidak ada presensi alpa yang cocok', async () => {

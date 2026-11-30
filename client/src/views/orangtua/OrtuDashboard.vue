@@ -23,6 +23,7 @@
             class="font-headline-md text-deep-navy dark:text-ice-white leading-tight"
           />
           <p v-else class="font-headline-md text-deep-navy dark:text-ice-white leading-tight">ABK</p>
+          <p v-if="s.catatan" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">{{ s.catatan }}</p>
           <div v-if="s.badge" class="mt-2"><StatusBadge :kode="s.badge" /></div>
         </div>
       </div>
@@ -92,6 +93,12 @@ const statCards = computed(() => {
   const { skor } = data.value
   // Skor null berarti ABK atau Data Belum Lengkap; jangan ditampilkan sebagai 0.
   const abk = skor.abk || skor.skor == null
+  const ringkas = data.value.ringkasSikap || { jumlahCatatan: 0, tanpaCatatan: true }
+  let catatanSikap = null
+  if (!abk) {
+    const jumlah = ringkas.jumlahCatatan ?? 0
+    catatanSikap = jumlah > 0 ? `${jumlah} catatan` : 'Belum ada catatan kejadian pada periode ini.'
+  }
   return [
     {
       label: 'Skor SPK',
@@ -124,7 +131,8 @@ const statCards = computed(() => {
       chip: 'bg-gradient-to-br from-fuchsia-500 to-purple-600',
       count: abk ? null : Math.round(skor.skorSikap * 100),
       decimals: 0,
-      suffix: '%'
+      suffix: '%',
+      catatan: catatanSikap
     }
   ]
 })
@@ -140,7 +148,7 @@ const navMenus = [
   {
     to: '/orangtua/monitoring',
     label: 'Monitor Anak',
-    desc: 'Kalender kehadiran dan sikap harian',
+    desc: 'Kalender kehadiran dan catatan kejadian',
     icon: 'how_to_reg',
     chip: 'bg-gradient-to-br from-sky-500 to-blue-600'
   },

@@ -189,6 +189,12 @@ export const sikapBulkSchema = z.object({
             if (!String(item.catatan || '').trim()) {
               ctx.addIssue({ code: 'custom', path: ['catatan'], message: 'Keterangan wajib diisi untuk kategori Lainnya.' })
             }
+          } else if (item.jenis === 'spiritual') {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['jenis'],
+              message: `Kategori ${item.kategori} harus menggunakan aspek Sosial.`
+            })
           }
         })
     )

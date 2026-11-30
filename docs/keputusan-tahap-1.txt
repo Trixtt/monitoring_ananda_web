@@ -129,6 +129,15 @@ Contoh 7 — agregasi per mapel dan rulebase
 - Duplikasi catatan sikap dicegah di aplikasi dengan kunci
   (siswaId, kategori, jenis, catatan, tanggal, tahunAjaranId, kehadiranId)
   dan di database dengan index unik `kehadiranId` untuk Bolos.
+- Revisi lanjutan 30 November: Bolos hanya valid bila presensi alpa cocok
+  pada siswa, tanggal, status alpa, dan `tahunAjaranId` aktif. Fallback
+  `presensi.tahunAjaranId || ta.id` dihapus; tanpa presensi yang cocok,
+  catatan ditolak.
+- Tujuh kategori baku selalu memakai aspek sosial; validator dan controller
+  menolak aspek spiritual untuk kategori tersebut. Kategori `Lainnya`
+  dapat memakai sosial atau spiritual dan wajib memiliki keterangan.
+- Jumlah catatan ditampilkan termasuk "0 catatan" pada dashboard guru dan
+  orang tua. Jumlah catatan hanya informasi pendukung, bukan kriteria SAW.
 - Status "Data Belum Lengkap" memakai kode `data_belum_lengkap`.
 - Migration revisi v1.1 sudah dijalankan setelah backup:
   `server/backups/monitoring_siswa_20261128_144338.sql` dengan SHA-256
@@ -142,6 +151,12 @@ Pengujian otomatis revisi v1.1 sudah dijalankan dengan hasil:
   npm test --prefix client       -> 11 test lulus, 0 gagal
   npm run lint --prefix client   -> bersih
   npm run build --prefix client  -> berhasil
+
+Hasil di atas diverifikasi pada 28 November 2026. Revisi lanjutan 30 November
+menambah test untuk validasi Bolos dan aspek, tetapi test, lint, dan build
+belum dijalankan ulang untuk revisi lanjutan tersebut. Build client terakhir
+berhasil dijalankan atas permintaan eksplisit pengguna. Tidak ada migrasi
+atau perubahan struktur database baru pada revisi lanjutan.
 
 Seed dijalankan tanpa `SEED_FORCE=true` dan dilewati karena data demo sudah
 ada; baris sikap demo yang dihapus migrasi belum terisi ulang.

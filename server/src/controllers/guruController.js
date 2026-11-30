@@ -336,6 +336,9 @@ export async function guruSikapBulk(req, res) {
     if (!['sosial', 'spiritual'].includes(aspek)) {
       return res.status(400).json({ message: 'Aspek harus sosial atau spiritual.' })
     }
+    if (kategori !== 'Lainnya' && item.jenis === 'spiritual') {
+      return res.status(400).json({ message: `Kategori ${kategori} harus menggunakan aspek Sosial.` })
+    }
     const keterangan = String(item.catatan || '').trim()
     if (kategori === 'Lainnya') {
       if (!item.jenis) return res.status(400).json({ message: 'Aspek wajib dipilih untuk kategori Lainnya.' })
@@ -352,18 +355,29 @@ export async function guruSikapBulk(req, res) {
     let kehadiranId = null
     let tahunAjaranId = ta.id
     if (kategori === 'Bolos') {
-      // Ambil tahun ajaran dari baris presensi yang cocok, bukan dari asumsi.
+      // Bolos hanya valid jika presensi alpa cocok pada siswa, tanggal, dan tahun ajaran aktif.
       const presensi = await Kehadiran.findOne({
-        where: { siswaId: item.siswaId, tanggal: tanggalSikap, status: 'alpa' },
+        where: {
+          siswaId: item.siswaId,
+          tanggal: tanggalSikap,
+          status: 'alpa',
+          tahunAjaranId: ta.id
+        },
         order: [['id', 'ASC']]
       })
-      if (!presensi || !diDalamPeriode(String(presensi.tanggal).slice(0, 10), rentang)) {
+      const tahunPresensi = presensi?.tahunAjaranId
+      if (
+        !presensi ||
+        !tahunPresensi ||
+        Number(tahunPresensi) !== Number(ta.id) ||
+        !diDalamPeriode(String(presensi.tanggal).slice(0, 10), rentang)
+      ) {
         return res.status(400).json({
-          message: `Tidak ada presensi alpa untuk siswa ini pada ${tanggalSikap}. Isi kehadiran terlebih dahulu.`
+          message: `Tidak ada presensi alpa yang cocok untuk siswa ini pada ${tanggalSikap} dan tahun ajaran aktif. Isi kehadiran terlebih dahulu.`
         })
       }
       kehadiranId = presensi.id
-      tahunAjaranId = presensi.tahunAjaranId || ta.id
+      tahunAjaranId = Number(tahunPresensi)
     }
 
     items.push({

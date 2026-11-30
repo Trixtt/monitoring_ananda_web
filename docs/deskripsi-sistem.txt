@@ -2125,6 +2125,15 @@ US-061
         karena cabang down tidak memulihkan data demo. Migrasi sudah dijalankan
         setelah backup monitoring_siswa_20261128_144338.sql dibuat; backup tidak
         di-commit.
+    37. Bolos hanya disimpan bila ada presensi alpa yang cocok pada siswa,
+        tanggal kejadian, dan tahun ajaran aktif. Jika tidak ada presensi yang
+        cocok, catatan ditolak; sistem tidak membuat presensi otomatis.
+    38. Tujuh kategori baku memakai aspek Sosial dan ditolak bila dikirim
+        sebagai Spiritual. Kategori Lainnya dapat memakai Sosial atau Spiritual
+        dan keterangannya wajib diisi.
+    39. Jumlah catatan ditampilkan termasuk "0 catatan" pada dashboard guru dan
+        orang tua sebagai informasi pendukung, bukan kriteria SAW tambahan.
+        Revisi lanjutan ini tidak menambah migrasi atau mengubah struktur data.
 
 15.3 Catatan untuk Pembahasan Bab 4
     a. Jelaskan bahwa sistem mengimplementasikan SAW dengan normalisasi skala

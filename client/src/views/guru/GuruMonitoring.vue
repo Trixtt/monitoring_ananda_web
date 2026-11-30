@@ -80,8 +80,8 @@
                 <td class="text-right font-label-md">{{ item.skor.abk ? '-' : persen(item.skor.skorKehadiran) }}</td>
                 <td class="text-right font-label-md">
                   <span>{{ item.skor.abk ? '-' : item.skor.detail.nilaiSikap }}</span>
-                  <span v-if="!item.skor.abk && item.skor.detail.jumlahCatatanSikap" class="block font-label-sm text-on-surface-variant dark:text-ice-white/60">
-                    {{ item.skor.detail.jumlahCatatanSikap }} catatan
+                  <span v-if="!item.skor.abk" class="block font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                    {{ item.skor.detail.jumlahCatatanSikap ?? 0 }} catatan
                   </span>
                 </td>
                 <td class="text-right">{{ item.jumlahNilai }}</td>

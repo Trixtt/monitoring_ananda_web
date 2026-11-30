@@ -36,7 +36,7 @@
             <select id="sikap-aspek" v-model="aspek" class="input" :disabled="saving">
               <option value="" disabled>Pilih aspek</option>
               <option value="sosial">Sosial</option>
-              <option value="spiritual">Spiritual</option>
+              <option value="spiritual" :disabled="kategori && kategori !== 'Lainnya'">Spiritual</option>
             </select>
             <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
               Kejadian baku dari sekolah menggunakan aspek Sosial. Untuk "Lainnya", aspek wajib dipilih.

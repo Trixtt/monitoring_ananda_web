@@ -252,11 +252,11 @@ npm run db:backup --prefix server
 npm run db:migrate --prefix server
 ```
 
-> Migration revisi v1.1 **sudah dijalankan** setelah backup dibuat: `server/backups/monitoring_siswa_20261128_144338.sql` (SHA-256 `c806f8ac37663a460ba3f78aaffffee06ef73a10210761a3c56d15f31dde4c71`). Seed dijalankan tanpa `SEED_FORCE=true` dan **dilewati** karena data demo sudah ada, sehingga baris sikap demo yang dibersihkan migrasi belum terisi ulang. Test server 77/77 lulus, test client 11/11 lulus, lint server/client bersih, dan build client berhasil. UAT/Black Box **belum dijalankan**. Jangan menjalankan `SEED_FORCE=true` tanpa izin eksplisit.
+> Migration revisi v1.1 **sudah dijalankan** setelah backup dibuat: `server/backups/monitoring_siswa_20261128_144338.sql` (SHA-256 `c806f8ac37663a460ba3f78aaffffee06ef73a10210761a3c56d15f31dde4c71`). Seed dijalankan tanpa `SEED_FORCE=true` dan **dilewati** karena data demo sudah ada, sehingga baris sikap demo yang dibersihkan migrasi belum terisi ulang. Test server 77/77 lulus, test client 11/11 lulus, lint server/client bersih, dan build client berhasil—status ini diverifikasi pada 28 November 2026. Revisi lanjutan minimal 30 November menambah validasi Bolos/aspek dan test terkait, tetapi test, lint, dan build **belum dijalankan ulang** untuk revisi lanjutan tersebut. UAT/Black Box **belum dijalankan**. Jangan menjalankan `SEED_FORCE=true` tanpa izin eksplisit.
 
 **Kontrak API yang berubah**
 
-- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, kategori, jenis?, catatan?, tanggal? }] }`
+- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, kategori, jenis?, catatan?, tanggal? }] }`. Tujuh kategori baku wajib `jenis: "sosial"`; `Lainnya` wajib `jenis` (`sosial`/`spiritual`) dan `catatan`.
 - `GET /api/guru/sikap/:siswaId` → `list` berisi `{ id, tanggal, kategori, aspek, keterangan }`
 - `GET /api/ortu/sikap` → `ringkas: { nilai, jumlahCatatan, tanpaCatatan }` dan `list` berisi catatan (tanpa `guruId`)
 - `GET /api/ortu/monitoring` → `sikap` dikelompokkan per tanggal: `{ tanggal, daftar: [...] }`

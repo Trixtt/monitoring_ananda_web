@@ -1,6 +1,11 @@
 DOKUMEN RENCANA PERBAIKAN SOURCE CODE SISTEM MONITORING DAN REKOMENDASI
 PERKEMBANGAN SISWA SD NEGERI 4 KELING, KABUPATEN JEPARA
 
+CATATAN HISTORIS (30 November 2026): Dokumen ini adalah rencana audit lama
+dan sudah digantikan oleh spesifikasi Catatan Kejadian v1.1 serta Instruksi
+Revisi Lanjutan Minimal Monitoring Ananda. Temuan di bawah ini dipertahankan
+sebagai arsip audit dan tidak boleh diterapkan kembali tanpa konfirmasi.
+
 Basis pemeriksaan: - Source code: monitoring_ananda_web-main.zip -
 Fokus: frontend Vue, backend Express/Sequelize, layanan SAW, Rule-Based
 Recommendation, validasi, model, README, dan unit test. - Jenis
