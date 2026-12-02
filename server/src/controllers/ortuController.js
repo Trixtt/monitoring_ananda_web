@@ -197,11 +197,10 @@ export async function ortuMonitoring(req, res) {
     m = Number(md[2]) - 1
   }
   const prefix = `${y}-${String(m + 1).padStart(2, '0')}`
-  const firstDate = `${prefix}-01`
-  const lastDate = `${prefix}-${String(new Date(y, m + 1, 0).getDate()).padStart(2, '0')}`
+  // Kirim seluruh catatan semester aktif; filter bulan dilakukan di calendar frontend.
   const base = {
     tahunAjaranId: ta?.id,
-    tanggal: tanggalDalam(rentang, { [Op.between]: [firstDate, lastDate] })
+    tanggal: tanggalDalam(rentang)
   }
 
   const [kehadiran, sikap] = await Promise.all([

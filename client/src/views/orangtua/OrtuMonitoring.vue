@@ -90,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '../../services/api'
 import { formatTanggal } from '../../utils/format'
 import { useOrtuProfil } from '../../composables/useOrtuProfil'
@@ -107,6 +107,7 @@ const loading = ref(true)
 const error = ref(false)
 const detailKehadiran = ref(null)
 const detailSikap = ref(null)
+let bulanAwalDisesuaikan = false
 
 function bulanParam() {
   return `${tahun.value}-${String(bulan.value + 1).padStart(2, '0')}`
@@ -184,12 +185,28 @@ function gantiBulan(y, m) {
   bulan.value = m
 }
 
+function sesuaikanBulanAwal(payload) {
+  if (bulanAwalDisesuaikan) return
+  bulanAwalDisesuaikan = true
+  const tanggalTerakhir = [
+    ...(payload.kehadiran || []).map((item) => item.tanggal),
+    ...(payload.sikap || []).map((item) => item.tanggal)
+  ].filter(Boolean).sort().pop()
+  if (!tanggalTerakhir) return
+  const [y, m] = tanggalTerakhir.slice(0, 7).split('-').map(Number)
+  if (y !== tahun.value || m - 1 !== bulan.value) {
+    tahun.value = y
+    bulan.value = m - 1
+  }
+}
+
 async function load() {
   loading.value = true
   error.value = false
   try {
     const { data: d } = await api.get('/ortu/monitoring', { params: { bulan: bulanParam() } })
     data.value = d
+    sesuaikanBulanAwal(d)
   } catch {
     error.value = true
   } finally {
@@ -197,6 +214,5 @@ async function load() {
   }
 }
 
-watch([tahun, bulan], load)
 onMounted(load)
 </script>
