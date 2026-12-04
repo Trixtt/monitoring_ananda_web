@@ -97,13 +97,34 @@
           </div>
 
           <div class="card p-5">
-            <h3 class="font-label-md uppercase tracking-wider text-on-surface-variant dark:text-ice-white/60 mb-3">Catatan Sikap</h3>
-            <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ rapor.ringkasSikap.nilai }}</p>
-            <p class="font-body-md text-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
-              {{ rapor.ringkasSikap.jumlahCatatan }} catatan pada periode ini. Skor dihitung dari catatan yang tersimpan.
+            <h3 class="font-label-md uppercase tracking-wider text-on-surface-variant dark:text-ice-white/60 mb-3">Sikap (Rubrik Enam Variabel)</h3>
+            <div class="flex items-end justify-between gap-2">
+              <p class="font-headline-md text-deep-navy dark:text-ice-white">
+                {{ rapor.ringkasSikap.rataRata != null ? Number(rapor.ringkasSikap.rataRata).toFixed(2) : '-' }}
+                <span class="font-label-sm text-on-surface-variant dark:text-ice-white/60">/ 4,00</span>
+              </p>
+              <span v-if="rapor.ringkasSikap.predikat" class="badge">
+                {{ rapor.ringkasSikap.predikat.kode }} &middot; {{ rapor.ringkasSikap.predikat.label }}
+              </span>
+            </div>
+            <div v-if="rapor.ringkasSikap.detail?.length" class="grid grid-cols-2 gap-x-3 gap-y-1 mt-3">
+              <div
+                v-for="item in rapor.ringkasSikap.detail"
+                :key="item.variabel"
+                class="flex items-center justify-between gap-2 font-label-sm"
+              >
+                <span class="text-on-surface-variant dark:text-ice-white/60">{{ item.variabel }}</span>
+                <span class="font-label-md text-deep-navy dark:text-ice-white">{{ Number(item.nilai).toFixed(2) }}</span>
+              </div>
+            </div>
+            <p class="font-body-md text-sm text-on-surface-variant dark:text-ice-white/60 mt-2">
+              {{ rapor.ringkasSikap.jumlahCatatan }} transaksi pada periode ini.
             </p>
-            <p v-if="rapor.ringkasSikap.tanpaCatatan" class="font-body-md text-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
-              Belum ada catatan kejadian pada periode ini.
+            <p v-if="rapor.ringkasSikap.belumDikonfigurasi" class="font-body-md text-sm text-status-perhatian mt-1">
+              Sebagian besaran pengurangan/pemulihan belum dikonfigurasi oleh sekolah.
+            </p>
+            <p v-else-if="rapor.ringkasSikap.tanpaCatatan" class="font-body-md text-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
+              Belum ada transaksi sikap pada periode ini; nilai masih nilai awal semester.
             </p>
           </div>
         </div>

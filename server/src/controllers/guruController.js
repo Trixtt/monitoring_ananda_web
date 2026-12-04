@@ -4,7 +4,16 @@ import { rekapKelas, hitungSkorSiswa, hitungSemuaSiswa, mapelTerlemah, rekomenda
 import { kirimNotifikasiInApp } from '../services/notification.js'
 import { kirimWhatsApp, formatPesanNilai } from '../services/fonnte.js'
 import { cariSiswaTerakses, validasiSiswaDalamKelas } from '../services/aksesKelas.js'
-import { KATEGORI_SIKAP, penguranganUntuk } from '../config/sikap.js'
+import { VARIABEL_SIKAP } from '../config/sikap.js'
+import {
+  transaksiSikapPublic as catatanSikapPublic,
+  konfigurasiSikap,
+  validasiItemSikap,
+  cariKejadianAsal,
+  sisaPemulihan,
+  cariPresensiBolos,
+  rekapSikapSiswa
+} from '../services/sikap.js'
 import { env } from '../config/env.js'
 
 async function tahunAktif() {
@@ -48,16 +57,6 @@ function tanggalIndo(value) {
   const d = new Date(`${value}T00:00:00`)
   if (Number.isNaN(d.getTime())) return value
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-}
-
-function catatanSikapPublic(s) {
-  return {
-    id: s.id,
-    tanggal: s.tanggal,
-    kategori: s.kategori,
-    aspek: s.jenis,
-    keterangan: s.catatan || null
-  }
 }
 
 async function petaNamaSiswa(siswaIds) {
@@ -329,22 +328,8 @@ export async function guruSikapBulk(req, res) {
   const items = []
   for (const item of daftar) {
     const kategori = String(item.kategori || '').trim()
-    if (!KATEGORI_SIKAP.includes(kategori)) {
-      return res.status(400).json({ message: 'Kategori catatan tidak valid.' })
-    }
-    const aspek = item.jenis || 'sosial'
-    if (!['sosial', 'spiritual'].includes(aspek)) {
-      return res.status(400).json({ message: 'Aspek harus sosial atau spiritual.' })
-    }
-    if (kategori !== 'Lainnya' && item.jenis === 'spiritual') {
-      return res.status(400).json({ message: `Kategori ${kategori} harus menggunakan aspek Sosial.` })
-    }
-    const keterangan = String(item.catatan || '').trim()
-    if (kategori === 'Lainnya') {
-      if (!item.jenis) return res.status(400).json({ message: 'Aspek wajib dipilih untuk kategori Lainnya.' })
-      if (!keterangan) return res.status(400).json({ message: 'Keterangan wajib diisi untuk kategori Lainnya.' })
-    }
-
+    const jenisTransaksi = item.jenisTransaksi === 'pemulihan' ? 'pemulihan' : 'pengurangan'
+    const variabel = VARIABEL_SIKAP.includes(item.variabel) ? item.variabel : null
     const tanggalSikap = item.tanggal || hariIni
     if (!diDalamPeriode(tanggalSikap, rentang)) {
       return res.status(400).json({
@@ -353,42 +338,64 @@ export async function guruSikapBulk(req, res) {
     }
 
     let kehadiranId = null
-    let tahunAjaranId = ta.id
     if (kategori === 'Bolos') {
-      // Bolos hanya valid jika presensi alpa cocok pada siswa, tanggal, dan tahun ajaran aktif.
-      const presensi = await Kehadiran.findOne({
-        where: {
-          siswaId: item.siswaId,
-          tanggal: tanggalSikap,
-          status: 'alpa',
-          tahunAjaranId: ta.id
-        },
-        order: [['id', 'ASC']]
+      if (jenisTransaksi === 'pemulihan') {
+        return res.status(400).json({ message: 'Kategori Bolos tidak dapat dipulihkan sebagai transaksi sikap.' })
+      }
+      const presensi = await cariPresensiBolos({
+        siswaId: item.siswaId,
+        tanggal: tanggalSikap,
+        tahunAjaranId: ta.id
       })
-      const tahunPresensi = presensi?.tahunAjaranId
-      if (
-        !presensi ||
-        !tahunPresensi ||
-        Number(tahunPresensi) !== Number(ta.id) ||
-        !diDalamPeriode(String(presensi.tanggal).slice(0, 10), rentang)
-      ) {
+      if (!presensi || !diDalamPeriode(String(presensi.tanggal).slice(0, 10), rentang)) {
         return res.status(400).json({
           message: `Tidak ada presensi alpa yang cocok untuk siswa ini pada ${tanggalSikap} dan tahun ajaran aktif. Isi kehadiran terlebih dahulu.`
         })
       }
       kehadiranId = presensi.id
-      tahunAjaranId = Number(tahunPresensi)
+    }
+
+    const cek = validasiItemSikap({ ...item, kategori, variabel, jenisTransaksi })
+    if (cek.status !== 200) {
+      return res.status(cek.status).json({
+        message: cek.message,
+        ...(cek.belumDikonfigurasi ? { belumDikonfigurasi: true } : {})
+      })
+    }
+
+    let refSikapId = null
+    if (cek.jenisTransaksi === 'pemulihan') {
+      const ref = await cariKejadianAsal({
+        refSikapId: item.refSikapId,
+        siswaId: item.siswaId,
+        tahunAjaranId: ta.id
+      })
+      if (!ref || !diDalamPeriode(String(ref.tanggal).slice(0, 10), rentang)) {
+        return res.status(400).json({ message: 'Catatan kejadian asal untuk pemulihan tidak ditemukan pada periode ini.' })
+      }
+      if (ref.variabel !== variabel) {
+        return res.status(400).json({ message: 'Variabel pemulihan harus sama dengan variabel catatan kejadian asal.' })
+      }
+      const sisa = await sisaPemulihan(ref)
+      if (cek.delta > sisa + 1e-9) {
+        return res.status(400).json({
+          message: `Pemulihan melebihi sisa pengurangan yang dapat dipulihkan (sisa ${sisa.toFixed(2)}).`
+        })
+      }
+      refSikapId = Number(item.refSikapId)
     }
 
     items.push({
       siswaId: Number(item.siswaId),
+      variabel: cek.bolos ? null : variabel,
+      jenisTransaksi: cek.jenisTransaksi,
       kategori,
-      aspek,
-      keterangan,
+      delta: cek.delta,
+      keterangan: String(item.catatan || '').trim() || null,
       tanggal: tanggalSikap,
-      pengurangan: penguranganUntuk(kategori),
+      refSikapId,
       kehadiranId,
-      tahunAjaranId
+      tahunAjaranId: ta.id
     })
   }
 
@@ -400,11 +407,13 @@ export async function guruSikapBulk(req, res) {
     for (const item of items) {
       const kunci = [
         item.siswaId,
+        item.variabel || '',
+        item.jenisTransaksi,
         item.kategori,
-        item.aspek,
-        item.keterangan,
+        item.keterangan || '',
         item.tanggal,
         item.tahunAjaranId,
+        item.refSikapId || '',
         item.kehadiranId || ''
       ].join('|')
       if (sudahDalamBerkas.has(kunci)) {
@@ -415,26 +424,36 @@ export async function guruSikapBulk(req, res) {
 
       const where = {
         siswaId: item.siswaId,
+        variabel: item.variabel,
+        jenisTransaksi: item.jenisTransaksi,
         kategori: item.kategori,
-        jenis: item.aspek,
-        catatan: item.keterangan || null,
+        delta: item.delta,
+        catatan: item.keterangan,
         tanggal: item.tanggal,
-        tahunAjaranId: item.tahunAjaranId
+        tahunAjaranId: item.tahunAjaranId,
+        refSikapId: item.refSikapId
       }
-      if (item.kehadiranId) where.kehadiranId = item.kehadiranId
       const ada = await Sikap.findOne({ where, transaction: t })
       if (ada) {
         duplikat++
         continue
       }
 
-      await Sikap.create({
-        ...where,
-        pengurangan: item.pengurangan,
-        guruId: req.user.id
-      }, { transaction: t })
+      await Sikap.create(
+        {
+          ...where,
+          jenis: 'sosial',
+          pengurangan: 0,
+          guruId: req.user.id,
+          kehadiranId: item.kehadiranId,
+          status: 'aktif'
+        },
+        { transaction: t }
+      )
       perluNotifikasi.push({
         siswaId: item.siswaId,
+        variabel: item.variabel,
+        jenisTransaksi: item.jenisTransaksi,
         kategori: item.kategori,
         keterangan: item.keterangan,
         tanggal: item.tanggal
@@ -453,11 +472,15 @@ export async function guruSikapBulk(req, res) {
           if (!ortu) return null
           const nama = namaMap.get(item.siswaId) || 'Ananda'
           const keterangan = item.keterangan ? ` Keterangan: ${item.keterangan}.` : ''
+          const pesanPemulihan = item.jenisTransaksi === 'pemulihan'
+          const isi = pesanPemulihan
+            ? `${nama} menunjukkan perkembangan positif pada variabel ${item.variabel} pada ${tanggalIndo(item.tanggal)}.${keterangan}`
+            : `${nama}: ${item.kategori}${item.variabel ? ` pada variabel ${item.variabel}` : ''} tanggal ${tanggalIndo(item.tanggal)}.${keterangan}`
           return kirimNotifikasiInApp(ortu.id, {
-            judul: 'Catatan sikap',
-            pesan: `${nama}: ${item.kategori} pada ${tanggalIndo(item.tanggal)}.${keterangan}`,
+            judul: pesanPemulihan ? 'Perkembangan sikap' : 'Catatan sikap',
+            pesan: isi,
             tipe: 'sikap',
-            link: `${env.appDomain}/orangtua/sikap`
+            link: `${env.appDomain}/orangtua/monitoring`
           })
         })
       )
@@ -476,11 +499,54 @@ export async function guruSikapBySiswa(req, res) {
 
   const ta = await tahunAktif()
   const rentang = periodeAktif(ta)
-  const list = await Sikap.findAll({
-    where: { siswaId: hasil.siswa.id, tahunAjaranId: ta?.id, ...whereRentang(rentang) },
-    order: [['createdAt', 'DESC']]
+  const { rows, rekap } = await rekapSikapSiswa({
+    siswaId: hasil.siswa.id,
+    tahunAjaranId: ta?.id,
+    rentang
   })
-  return res.json({ list: list.map(catatanSikapPublic) })
+  return res.json({
+    list: rows.map(catatanSikapPublic),
+    rekap,
+    konfigurasi: konfigurasiSikap(),
+    tahunAjaran: ta?.nama || null,
+    semester: ta?.semesterAktif || 'Ganjil',
+    periode: rentang
+  })
+}
+
+export async function guruSikapVoid(req, res) {
+  const row = await Sikap.findByPk(req.params.id)
+  if (!row) return res.status(404).json({ message: 'Catatan sikap tidak ditemukan.' })
+  const hasil = await cariSiswaTerakses(req.user, row.siswaId, { attributes: ['id', 'kelasId'] })
+  if (!hasil.siswa) return res.status(hasil.status).json({ message: hasil.message })
+  if (String(row.status || 'aktif') === 'void') {
+    return res.status(400).json({ message: 'Catatan sikap sudah dibatalkan.' })
+  }
+  const alasan = String(req.body.alasan || '').trim()
+  if (!alasan) return res.status(400).json({ message: 'Alasan pembatalan wajib diisi.' })
+
+  await sequelize.transaction(async (t) => {
+    await row.update(
+      { status: 'void', alasanVoid: alasan, voidBy: req.user.id, voidAt: new Date() },
+      { transaction: t }
+    )
+    if (row.jenisTransaksi === 'pengurangan') {
+      await Sikap.update(
+        {
+          status: 'void',
+          alasanVoid: `Mengikuti pembatalan catatan #${row.id}: ${alasan}`,
+          voidBy: req.user.id,
+          voidAt: new Date()
+        },
+        {
+          where: { refSikapId: row.id, jenisTransaksi: 'pemulihan', status: 'aktif' },
+          transaction: t
+        }
+      )
+    }
+  })
+
+  return res.json({ message: 'Catatan sikap dibatalkan (void). Riwayat tetap tersimpan.' })
 }
 
 export async function daftarNilaiUntukWali(req, res) {

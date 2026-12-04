@@ -37,7 +37,7 @@
           <p class="font-title-lg text-deep-navy dark:text-ice-white mb-1">{{ nav.label }}</p>
           <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-3">{{ nav.desc }}</p>
           <p v-if="nav.to === '/orangtua/monitoring'" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1 mb-3">
-            {{ data?.ringkasSikap?.jumlahCatatan ?? 0 }} catatan kejadian
+            {{ data?.ringkasSikap?.jumlahCatatan ?? 0 }} transaksi sikap
           </p>
           <p class="font-label-sm text-dark-teal dark:text-light-teal flex items-center gap-1 mt-auto">
             Lihat
@@ -100,10 +100,10 @@ const statCards = computed(() => {
   let catatanSikap = null
   if (!abk) {
     const jumlah = ringkas.jumlahCatatan ?? 0
-    const penjelasan = 'Skor dihitung dari catatan kejadian yang tersimpan, bukan penilaian harian.'
+    const predikat = ringkas.predikat ? `Predikat ${ringkas.predikat.label}.` : ''
     catatanSikap = jumlah > 0
-      ? `${jumlah} catatan. ${penjelasan}`
-      : `0 catatan. Belum ada catatan kejadian pada periode ini. ${penjelasan}`
+      ? `${jumlah} transaksi. ${predikat} Rata-rata enam variabel, bukan penilaian harian.`
+      : `Belum ada catatan. ${predikat} Nilai masih nilai awal semester.`
   }
   return [
     {
@@ -132,12 +132,12 @@ const statCards = computed(() => {
       suffix: '%'
     },
     {
-      label: 'Sikap',
+      label: 'Sikap (rata-rata)',
       icon: 'favorite',
       chip: 'bg-gradient-to-br from-fuchsia-500 to-purple-600',
-      count: abk ? null : Math.round(skor.skorSikap * 100),
-      decimals: 0,
-      suffix: '%',
+      count: abk || ringkas.rataRata == null ? null : Number(ringkas.rataRata),
+      decimals: 2,
+      suffix: ' / 4',
       catatan: catatanSikap
     }
   ]
@@ -154,7 +154,7 @@ const navMenus = [
   {
     to: '/orangtua/monitoring',
     label: 'Monitor Anak',
-    desc: 'Kalender kehadiran dan catatan kejadian',
+    desc: 'Kalender kehadiran dan perkembangan sikap',
     icon: 'how_to_reg',
     chip: 'bg-gradient-to-br from-sky-500 to-blue-600'
   },

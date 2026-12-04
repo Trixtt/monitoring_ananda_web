@@ -2,7 +2,7 @@
 
 **SD Negeri 4 Keling, Kabupaten Jepara**
 
-Sistem informasi berbasis web untuk memantau perkembangan siswa SD pada tiga dimensi — **akademik, kehadiran, dan catatan kejadian sikap** — secara terintegrasi untuk Wali Kelas, Kepala Sekolah, Orang Tua, dan Admin. Sistem menggunakan **Sistem Pendukung Keputusan (SPK)** dengan metode **Simple Additive Weighting (SAW)** untuk mengklasifikasikan kondisi siswa, dilengkapi **rule-based recommendation** serta **notifikasi ganda** (real-time in-app via Socket.io + WhatsApp via Fonnte).
+Sistem informasi berbasis web untuk memantau perkembangan siswa SD pada tiga dimensi — **akademik, kehadiran, dan sikap (rubrik enam variabel)** — secara terintegrasi untuk Wali Kelas, Kepala Sekolah, Orang Tua, dan Admin. Sistem menggunakan **Sistem Pendukung Keputusan (SPK)** dengan metode **Simple Additive Weighting (SAW)** untuk mengklasifikasikan kondisi siswa, dilengkapi **rule-based recommendation** serta **notifikasi ganda** (real-time in-app via Socket.io + WhatsApp via Fonnte).
 
 ---
 
@@ -16,7 +16,7 @@ Sistem informasi berbasis web untuk memantau perkembangan siswa SD pada tiga dim
 - [Persiapan Lingkungan](#persiapan-lingkungan)
 - [Instalasi (Development)](#instalasi-development)
 - [Seed Data Demo](#seed-data-demo)
-- [Catatan Sikap & Migrasi v1.1](#catatan-sikap--migrasi-v11)
+- [Catatan Sikap — Rubrik Enam Variabel](#catatan-sikap--rubrik-enam-variabel)
 - [Deploy & Produksi](#deploy--produksi)
 - [Backup & Restore Database](#backup--restore-database)
 - [Testing](#testing)
@@ -30,7 +30,7 @@ Sistem informasi berbasis web untuk memantau perkembangan siswa SD pada tiga dim
 |---|---|
 | **Landing page publik** | Info sekolah + daftar berita/artikel, halaman detail artikel. Bisa dibuka tanpa login. |
 | **Login terpusat** | Satu halaman login untuk semua role; redirect otomatis ke dashboard masing-masing. |
-| **Wali Kelas** | Unggah nilai (judul bebas + file pendukung), input kehadiran (Hadir/Izin/Sakit/Alpa), buat **catatan kejadian sikap** (kategori + keterangan, tanpa skala 1-5), tandai siswa **ABK**, lihat klasifikasi SPK & rekomendasi per siswa, kirim notifikasi. |
+| **Wali Kelas** | Unggah nilai (judul bebas + file pendukung), input kehadiran (Hadir/Izin/Sakit/Alpa), catat **kejadian/pemulihan sikap** pada enam variabel (skala 1,00–4,00) + void dengan alasan, tandai siswa **ABK**, lihat klasifikasi SPK & rekomendasi per siswa, kirim notifikasi. |
 | **Kepala Sekolah** | Dashboard rekap seluruh kelas, statistik distribusi kondisi, filter kategori/kelas/**tahun ajaran**, generate laporan, **ekspor PDF resmi** (kop surat + tanda tangan). |
 | **Orang Tua** | Login khusus (username = tahun angkatan + no absen), wajib ganti password pertama kali, lihat skor & grafik perkembangan anak, rekomendasi pendampingan di rumah, terima notifikasi ganda. |
 | **Admin** | CRUD data master (siswa, kelas, tahun ajaran, mapel) + validasi unik (NISN), CRUD akun + reset password + aktif/nonaktif, konfigurasi bobot SPK (validasi total = 100%), kelola artikel, akses **general** sebagai Wali Kelas / Kepala Sekolah. |
@@ -179,7 +179,7 @@ Akses:
 
 ## Seed Data Demo
 
-Mengisi data contoh: admin, kepala sekolah, 6 wali kelas, siswa + akun orang tua, nilai/kehadiran/catatan sikap, konfigurasi SPK, dan artikel.
+Mengisi data contoh: admin, kepala sekolah, 6 wali kelas, siswa + akun orang tua, nilai/kehadiran, konfigurasi SPK, dan artikel. Seed **tidak** membuat transaksi sikap demo karena besaran pengurangan/pemulihan belum disahkan sekolah.
 
 ```bash
 npm run db:seed --prefix server
@@ -206,41 +206,32 @@ Password demo dapat diganti lewat variabel `DEMO_ADMIN_PASSWORD`, `DEMO_KEPSEK_P
 
 ---
 
-## Catatan Sikap & Migrasi v1.1
+## Catatan Sikap — Rubrik Enam Variabel
 
-Revisi v1.1 mengganti **Penilaian Sikap skala 1-5** dengan **Catatan Kejadian**. Tidak ada sistem baru yang dibangun: tabel `sikap` tetap dipakai, hanya kolom dan kontraknya yang disesuaikan.
+Modul sikap memakai rubrik **enam variabel** dengan skala **1,00–4,00**. Guru tidak mengisi nilai sikap harian; guru mencatat kejadian yang mengurangi variabel terkait dan mencatat bukti perkembangan/perbaikan yang dapat memulihkan nilai.
 
-**Model penilaian**
+**Variabel dan skor**
 
-- Setiap catatan menyimpan `kategori`, `jenis` (aspek sosial/spiritual), `keterangan`, `tanggal`, `pengurangan`, `guruId`, dan opsional `kehadiranId`.
-- `nilaiSikap = max(0, 100 - totalPengurangan)`; `R_S = nilaiSikap / 100`.
-- Bolos wajib memiliki baris presensi `alpa` yang cocok (siswa + tanggal + periode sama). `tahunAjaranId` diambil dari baris `Kehadiran` tersebut, pengurangan sikapnya `0`, dan dampaknya hanya pada kriteria Kehadiran. Jika tidak ada presensi yang cocok, catatan ditolak tanpa membuat/mengubah presensi.
+- Variabel resmi: Jujur, Disiplin, Tanggung Jawab, Santun, Peduli, Kerja Sama.
+- Nilai awal setiap variabel `4,00` pada awal semester; nilai dibatasi `1,00–4,00`.
+- Predikat rata-rata: `SB` 3,51–4,00, `B` 2,51–3,50, `C` 1,51–2,50, `K` 1,00–1,50.
+- Normalisasi SAW: `R_S = (rata-rata - 1) / 3`, dibatasi 0..1.
+- `nilai variabel = clamp(4,00 - total pengurangan + total pemulihan, 1,00, 4,00)`.
+- Pemulihan wajib mengacu pada transaksi pengurangan aktif dengan variabel yang sama dan tidak boleh melebihi sisa pengurangan.
+- Void pada pengurangan otomatis mem-void pemulihan yang terkait.
+- Bolos hanya disimpan sebagai informasi kehadiran (`variabel` kosong, `delta` 0) dan **tidak** mengurangi Sikap/Disiplin; opsi agar bolos mengurangi Disiplin harus menjadi aturan eksplisit yang dikonfigurasi.
 - Tanggal kejadian harus berada di dalam rentang semester/periode aktif.
-- Tanpa catatan ≠ predikat tertentu. Skor 100 (`R_S = 1`) adalah konsekuensi model insidental; jumlah catatan hanya ditampilkan sebagai informasi, bukan bobot SAW tambahan.
 
-**Kategori dan angka pengurangan (konfigurasi teknis sementara)**
+**Konfigurasi angka (belum disahkan)**
 
-| Kategori | Pengurangan |
-|---|---|
-| Bolos | 0 |
-| Tidak mengerjakan tugas | 5 |
-| Berkelahi dengan teman | 10 |
-| Memalak uang teman | 20 |
-| Membully teman/perundungan | 20 |
-| Berbicara kotor kepada teman | 5 |
-| Tidak sopan kepada guru | 10 |
-| Lainnya (aspek + keterangan wajib) | 5 |
+- Semua kategori pada `server/src/config/sikap.js` memiliki `delta: null` sampai sekolah/kepala sekolah menetapkan besaran resmi.
+- Selama `delta` belum diisi, transaksi yang mengubah skor ditolak dengan status **422 “Belum dikonfigurasi”**.
+- Jangan mengarang atau mengonversi angka lama 5/10/20 ke skala 1–4.
+- **Batasan saat ini:** konfigurasi masih berupa file server. Pengaturan kategori/delta persisten lewat aplikasi beserta audit trail (brief 7.4) belum diimplementasikan, sehingga perubahan angka masih memerlukan edit file dan deploy ulang.
 
-> Angka-angka di atas **bukan keputusan resmi kepala sekolah**. Nilai resmi dapat dimasukkan kemudian dengan mengubah hanya `server/src/config/sikap.js`; riwayat catatan lama tetap memakai `pengurangan` yang tersimpan pada barisnya masing-masing.
+**Struktur tabel `sikap`**
 
-**Perubahan struktur tabel `sikap`**
-
-| Sebelum | Sesudah |
-|---|---|
-| `id`, `jenis`, **`nilai` (INTEGER 1-5)**, `catatan`, `tanggal`, `siswaId`, `tahunAjaranId`, `createdAt`, `updatedAt` | `id`, `jenis`, **`kategori`**, **`pengurangan`**, `catatan`, `tanggal`, `siswaId`, `tahunAjaranId`, **`guruId`**, **`kehadiranId`**, `createdAt`, `updatedAt` |
-| Index `sikap_siswa_ta_idx` | Index `sikap_siswa_ta_idx` + index unik `sikap_kehadiran_unik` pada `kehadiranId` |
-
-Tabel lain tidak diubah. Migration `20261128000000-catatan-kejadian-sikap.cjs` memiliki cabang SQLite (membangun ulang tabel `sikap` karena keterbatasan `ALTER TABLE ... ADD CONSTRAINT`) dan MySQL (penambahan kolom/FK/index secara inkremental). Cabang `down` hanya mengembalikan struktur lama; **baris demo yang dihapus tidak dapat dipulihkan tanpa backup**.
+Migration aditif `20261203000000-sikap-rubrik-variabel.cjs` menambahkan `variabel`, `jenisTransaksi`, `delta`, `refSikapId`, `status`, `alasanVoid`, `voidBy`, `voidAt`, serta index rekap. Kolom lama (`jenis`, `kategori`, `pengurangan`, `catatan`, `kehadiranId`) tetap dipertahankan. Baris lama tidak dikonversi dan tetap tersedia sebagai arsip legacy (`variabel` NULL). Migration tidak mengubah migration lama; `down` hanya melepas kolom/index baru tanpa menghapus arsip.
 
 **Menjalankan migrasi**
 
@@ -252,15 +243,16 @@ npm run db:backup --prefix server
 npm run db:migrate --prefix server
 ```
 
-> Migration revisi v1.1 **sudah dijalankan** setelah backup dibuat: `server/backups/monitoring_siswa_20261128_144338.sql` (SHA-256 `c806f8ac37663a460ba3f78aaffffee06ef73a10210761a3c56d15f31dde4c71`). Seed dijalankan tanpa `SEED_FORCE=true` dan **dilewati** karena data demo sudah ada, sehingga baris sikap demo yang dibersihkan migrasi belum terisi ulang. Test server 77/77 lulus, test client 11/11 lulus, lint server/client bersih, dan build client berhasil—status ini diverifikasi pada 28 November 2026. Revisi lanjutan minimal 30 November menambah validasi Bolos/aspek dan test terkait, tetapi test, lint, dan build **belum dijalankan ulang** untuk revisi lanjutan tersebut. UAT/Black Box **belum dijalankan**. Jangan menjalankan `SEED_FORCE=true` tanpa izin eksplisit.
+> Backup v1.1 tersedia: `server/backups/monitoring_siswa_20261128_144338.sql` (SHA-256 `c806f8ac37663a460ba3f78aaffffee06ef73a10210761a3c56d15f31dde4c71`). Migration rubrik **belum dijalankan** pada database pengembangan/produksi. Jalankan hanya setelah backup baru dan izin eksplisit. Test, lint, build, dan UAT untuk perubahan rubrik juga belum dijalankan. Jangan menjalankan `SEED_FORCE=true` tanpa izin eksplisit.
 
-**Kontrak API yang berubah**
+**Kontrak API**
 
-- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, kategori, jenis?, catatan?, tanggal? }] }`. Tujuh kategori baku otomatis menggunakan aspek Sosial; request dengan aspek Spiritual untuk kategori tersebut ditolak. Kategori `Lainnya` wajib memilih aspek Sosial atau Spiritual dan mengisi keterangan.
-- `GET /api/guru/sikap/:siswaId` → `list` berisi `{ id, tanggal, kategori, aspek, keterangan }`
-- `GET /api/ortu/sikap` → `ringkas: { nilai, jumlahCatatan, tanpaCatatan }` dan `list` berisi catatan (tanpa `guruId`)
-- `GET /api/ortu/monitoring` → `sikap` dikelompokkan per tanggal: `{ tanggal, daftar: [...] }`
-- `GET /api/ortu/rapor` → `ringkasSikap` berupa objek dan `daftarSikap`
+- `POST /api/guru/sikap` → `{ daftar: [{ siswaId, variabel?, kategori, jenisTransaksi?, catatan?, tanggal?, refSikapId? }] }`. `jenisTransaksi` `pengurangan` (default) atau `pemulihan`; pemulihan wajib `refSikapId`. Kategori `Bolos` tidak butuh variabel dan tidak mengubah skor. Kategori `Lainnya` wajib mengisi keterangan.
+- `PATCH /api/guru/sikap/:id/void` → `{ alasan }`. Riwayat tetap tersimpan dengan status `void`.
+- `GET /api/guru/sikap/:siswaId` → `{ list, rekap, konfigurasi, tahunAjaran, semester, periode }`; setiap item berisi `{ id, tanggal, variabel, jenisTransaksi, kategori, delta, keterangan, refSikapId, status, alasanVoid, legacy, bolos }`.
+- `GET /api/ortu/sikap` → `{ ringkas, rekap, konfigurasi, list, semester, periode }`.
+- `GET /api/ortu/monitoring` → `rekapSikap` + `sikap` dikelompokkan per tanggal: `{ tanggal, daftar: [...] }`.
+- `GET /api/ortu/rapor` → `ringkasSikap` (rekap enam variabel) dan `daftarSikap`.
 
 ---
 
@@ -378,7 +370,7 @@ Normalisasi benefit (semakin tinggi semakin baik):
 
 - Akademik: `R_A = rata-rata dari rata-rata tiap mata pelajaran / 100` (setiap mapel bobotnya sama, tanpa memedulikan jumlah catatan)
 - Kehadiran: `R_K = (hadir + izin + sakit) / tanggal kehadiran yang tercatat` → hanya **alpa** yang menurunkan skor; izin dan sakit tetap dihitung hadir efektif
-- Sikap: `nilaiSikap = max(0, 100 - totalPengurangan)` dari seluruh catatan pada semester aktif, lalu `R_S = nilaiSikap / 100`. Kategori **Bolos** memiliki pengurangan 0 karena dampaknya hanya pada kriteria Kehadiran (alpa). Tanpa catatan, `nilaiSikap = 100` sehingga `R_S = 1`; ini adalah konsekuensi model catatan insidental, bukan predikat "Sangat Baik". Jumlah catatan hanya informasi pendukung, bukan kriteria SAW tambahan.
+- Sikap: `nilaiVariabel = clamp(4,00 - totalPengurangan + totalPemulihan, 1,00, 4,00)`, lalu `rataRataSikap` adalah rata-rata enam variabel. Normalisasi min-max: `R_S = (rataRataSikap - 1) / 3`, dibatasi 0..1. Kategori **Bolos** tidak mengubah variabel mana pun karena dampaknya hanya pada kriteria Kehadiran (alpa). Tanpa transaksi, setiap variabel tetap `4,00` sehingga `R_S = 1`; ini konsekuensi nilai awal semester, bukan predikat "Sangat Baik". Jumlah transaksi hanya informasi pendukung, bukan kriteria SAW tambahan.
 
 Nilai preferensi: `Vi = (R_A × 4/13) + (R_K × 4/13) + (R_S × 5/13)`
 
@@ -418,8 +410,8 @@ Keputusan final kebijakan Tahap 1 dirangkum di [`docs/keputusan-tahap-1.txt`](do
 - Siswa tidak punya akun/akses ke sistem.
 - Tidak ada integrasi langsung ke E-Rapor Kemendikdasmen (input nilai manual).
 - Belum ada kalender hari sekolah eksplisit; denominator kehadiran memakai tanggal yang tercatat pada semester aktif dan validasi cakupan per siswa.
-- Tanpa catatan sikap di semester aktif, skor sikap bernilai 100 (`R_S = 1`) karena model hanya mencatat kejadian; tidak ada predikat/konfirmasi pemantauan.
-- Angka pengurangan per kategori saat ini masih **konfigurasi teknis sementara**, bukan angka resmi kepala sekolah (lihat `server/src/config/sikap.js`).
+- Tanpa transaksi sikap di semester aktif, setiap variabel masih bernilai awal `4,00` (rata-rata `4,00`/SB). Ini konsekuensi rancangan awal, bukan penilaian menyeluruh; jumlah catatan ditampilkan sebagai informasi.
+- Besaran pengurangan/pemulihan per kategori masih `null` (**belum dikonfigurasi**) dan menunggu pengesahan sekolah. Selama belum diisi, transaksi skor ditolak (lihat `server/src/config/sikap.js`).
 - Notifikasi WhatsApp memakai **Fonnte** (bukan WhatsApp Business API resmi).
 - Data kesehatan & ekstrakurikuler tidak dicakup.
 

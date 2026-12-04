@@ -1,25 +1,12 @@
 import { Op } from 'sequelize'
 import { Siswa, Nilai, Kehadiran, Sikap, TahunAjaran } from '../models/index.js'
-import { hitungNilaiSikap } from '../config/sikap.js'
+import { hitungRekapSikap } from '../config/sikap.js'
 import { hitungSkorSiswa, mapelTerlemah, rekomendasiUntuk, rentangSemester } from '../services/spk.js'
 import { susunRapor } from '../services/rapor.js'
-
-function catatanSikapPublic(s) {
-  return {
-    id: s.id,
-    tanggal: s.tanggal,
-    kategori: s.kategori,
-    aspek: s.jenis,
-    keterangan: s.catatan || null
-  }
-}
+import { transaksiSikapPublic as catatanSikapPublic, konfigurasiSikap } from '../services/sikap.js'
 
 function ringkasSikap(list) {
-  return {
-    nilai: hitungNilaiSikap(list),
-    jumlahCatatan: list.length,
-    tanpaCatatan: list.length === 0
-  }
+  return hitungRekapSikap(list)
 }
 
 function whereRentang(rentang) {
@@ -163,8 +150,11 @@ export async function ortuSikap(req, res) {
     order: [['tanggal', 'DESC'], ['createdAt', 'DESC']]
   })
 
+  const rekap = hitungRekapSikap(list)
   return res.json({
-    ringkas: ringkasSikap(list),
+    ringkas: rekap,
+    rekap,
+    konfigurasi: konfigurasiSikap(),
     list: list.map(catatanSikapPublic),
     semester: ta?.semesterAktif || 'Ganjil',
     periode: rentang
@@ -232,6 +222,7 @@ export async function ortuMonitoring(req, res) {
     bulan: prefix,
     semester: ta?.semesterAktif || 'Ganjil',
     periode: rentang,
+    rekapSikap: hitungRekapSikap(sikap),
     kehadiran: Object.values(kehadiranMap),
     sikap: sikapList
   })

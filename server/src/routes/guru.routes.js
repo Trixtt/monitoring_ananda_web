@@ -9,6 +9,7 @@ import {
   guruKehadiranByDate,
   guruSikapBulk,
   guruSikapBySiswa,
+  guruSikapVoid,
   daftarNilaiUntukWali,
   mapelList,
   guruMonitoring,
@@ -20,7 +21,7 @@ import {
   suggestUsername
 } from '../controllers/masterController.js'
 import { auth, rbac } from '../middlewares/auth.js'
-import { validate, nilaiSchema, kehadiranBulkSchema, sikapBulkSchema, abkSchema } from '../validators/index.js'
+import { validate, nilaiSchema, kehadiranBulkSchema, sikapBulkSchema, sikapVoidSchema, abkSchema } from '../validators/index.js'
 
 const router = Router()
 
@@ -41,6 +42,7 @@ router.get('/kehadiran/kalender', guruKehadiranKalender)
 router.get('/kehadiran', guruKehadiranByDate)
 
 router.post('/sikap', validate(sikapBulkSchema), guruSikapBulk)
+router.patch('/sikap/:id/void', validate(sikapVoidSchema), guruSikapVoid)
 router.get('/sikap/:siswaId', guruSikapBySiswa)
 
 router.get('/mapel', mapelList)

@@ -1,7 +1,8 @@
 import { Op } from 'sequelize'
 import { Siswa, Nilai, Kehadiran, Sikap, TahunAjaran } from '../models/index.js'
-import { hitungNilaiSikap } from '../config/sikap.js'
+import { hitungRekapSikap } from '../config/sikap.js'
 import { hitungSkorSiswa, mapelTerlemah, rekomendasiUntuk, rentangSemester, labelPeriode } from './spk.js'
+import { transaksiSikapPublic } from './sikap.js'
 
 function whereTanggal(rentang) {
   if (!rentang) return {}
@@ -57,19 +58,17 @@ export async function susunRapor({ siswaId, tahunAjaranId, rentang = null }) {
   const jumlahEfektif = ringkasKehadiran.hadir + ringkasKehadiran.izin + ringkasKehadiran.sakit
   const persenHadir = totalHari ? Math.round((jumlahEfektif / totalHari) * 1000) / 10 : null
 
-  // Satu kriteria Sikap gabungan: aspek sosial/spiritual hanya informasi
-  // pendukung pada catatan, bukan dua nilai terpisah.
+  // Rubrik 6 variabel skala 1.00-4.00. Rata-rata dan predikat dihitung dari
+  // transaksi aktif pada semester/periode yang sama.
+  const rekapSikap = hitungRekapSikap(sikapRows)
   const ringkasSikap = {
-    nilai: hitungNilaiSikap(sikapRows),
-    jumlahCatatan: sikapRows.length,
-    tanpaCatatan: sikapRows.length === 0
+    ...rekapSikap,
+    // Kompatibilitas nama lama: kini berisi rata-rata skala 1-4, bukan 0-100.
+    nilai: rekapSikap.rataRata,
+    jumlahCatatan: rekapSikap.jumlahCatatan,
+    tanpaCatatan: rekapSikap.tanpaCatatan
   }
-  const daftarSikap = sikapRows.map((s) => ({
-    tanggal: s.tanggal,
-    kategori: s.kategori,
-    aspek: s.jenis,
-    keterangan: s.catatan || null
-  }))
+  const daftarSikap = sikapRows.map(transaksiSikapPublic)
 
   const skor = await hitungSkorSiswa(siswa.id, ta?.id, null, periode)
   const lemah = await mapelTerlemah(siswa.id, ta?.id, periode)

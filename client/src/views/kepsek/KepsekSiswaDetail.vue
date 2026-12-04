@@ -37,8 +37,11 @@
           <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : persen(skor.skorKehadiran) }}</p>
         </div>
         <div class="card p-5">
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Sikap</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : persen(skor.skorSikap) }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Sikap (rata-rata /4,00)</p>
+          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : formatRataSikap(skor.detail) }}</p>
+          <p v-if="!skor.abk && skor.detail?.predikatSikap" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+            {{ skor.detail.predikatSikap.kode }} &middot; {{ skor.detail.predikatSikap.label }}
+          </p>
         </div>
       </div>
 
@@ -74,6 +77,11 @@ const skor = ref(null)
 const rekomendasi = ref(null)
 const mapelTerlemah = ref(null)
 const loading = ref(true)
+
+function formatRataSikap(detail) {
+  const nilai = Number(detail?.rataRataSikap)
+  return Number.isFinite(nilai) ? nilai.toFixed(2) : '-'
+}
 
 onMounted(async () => {
   try {

@@ -53,12 +53,15 @@ npm run db:seed --prefix server
 
 Migration `20261128000000-catatan-kejadian-sikap.cjs` hanya menghapus baris demo
 pada tabel `sikap` dan tidak memulihkannya pada cabang `down` tanpa backup.
+Migration `20261203000000-sikap-rubrik-variabel.cjs` menambahkan kolom rubrik
+enam variabel secara aditif; data lama tetap tersimpan sebagai arsip legacy.
 
 Setelah seed, tahun ajaran aktif adalah **2025/2026** dengan semester aktif **Ganjil**
 (Ganjil `2025-07-14`–`2025-12-21`, Genap `2026-01-05`–`2026-06-21`). Data contoh nilai
-(`2025-10-11`–`2025-10-14`), kehadiran (`2025-10-01`–`2025-10-15`), dan catatan sikap
-(`2025-10-15`, kategori **Tidak mengerjakan tugas**, satu catatan per siswa) berada di
-Ganjil, sehingga dashboard tidak kosong. Tidak ada lagi nilai sikap skala 1–5.
+(`2025-10-11`–`2025-10-14`) dan kehadiran (`2025-10-01`–`2025-10-15`) berada di
+Ganjil, sehingga dashboard tidak kosong. Seed tidak membuat transaksi sikap demo;
+nilai awal setiap variabel adalah 4,00 dan delta pengurangan/pemulihan masih
+`null` sampai disahkan sekolah.
 
 ## 2. Menjalankan Demo
 
@@ -84,10 +87,10 @@ Buka **http://localhost:5175**. Kredensial demo tampil di halaman login karena `
 3. **Manajemen akun** — buat akun orang tua, tunjukkan password sementara muncul **sekali**.
 4. **Admin → Tahun Ajaran** — tunjukkan `2025/2026` aktif dengan semester **Ganjil** dan rentang ganjil/genap. Coba ubah semester aktif menjadi **Genap**, amati monitoring/laporan ikut berubah, lalu kembalikan ke **Ganjil**.
 4a. **Admin → Konfigurasi SPK** — ubah slider bobot (total harus 100%) dan ambang rekomendasi (`0,65` akademik, `0,65` sikap, `0,80` kehadiran); pada kartu **Aturan Mata Pelajaran** ubah KKM (`70`) dan ambang unggul (`85`) dengan skala 0–100 (unggul harus lebih besar dari KKM); tunjukkan tombol **Reset** kembali ke bawaan `4/13, 4/13, 5/13` (tampil `0,31 / 0,31 / 0,38`) dan pastikan nilai tersimpan setelah reload.
-5. **Login wali kelas** — input nilai, kehadiran (pilih status satu per satu; izin/sakit tetap efektif), dan catatan sikap berisi kategori, aspek sosial/spiritual, tanggal, serta keterangan. Tunjukkan daftar kategori: Bolos, Tidak mengerjakan tugas, Berkelahi dengan teman, Memalak uang teman, Membully teman/perundungan, Berbicara kotor kepada teman, Tidak sopan kepada guru, Lainnya. Kategori **Lainnya** mensyaratkan aspek dan keterangan; kategori **Bolos** hanya bisa disimpan jika sudah ada presensi alpa siswa yang sama pada tanggal itu dan tahunajarannya diambil dari presensi tersebut. Tidak ada input angka 1–5. Tunjukkan siswa **tanpa catatan** tetap dihitung dengan nilaiSikap 100 (R_S = 1) tanpa predikat "Sangat Baik" dan tanpa tombol konfirmasi; **Data Belum Lengkap** hanya muncul bila nilai atau rekap kehadiran belum ada. Monitoring menampilkan semester aktif.
+5. **Login wali kelas** — input nilai, kehadiran (pilih status satu per satu; izin/sakit tetap efektif), lalu buka halaman **Catatan Sikap**. Tunjukkan pilihan jenis transaksi **Pengurangan** dan **Pemulihan**, pilihan enam variabel (Jujur, Disiplin, Tanggung Jawab, Santun, Peduli, Kerja Sama), kategori sesuai konfigurasi, tanggal, keterangan, serta ringkasan enam variabel dengan rata-rata dan predikat SB/B/C/K. Kategori **Bolos** hanya bisa disimpan jika sudah ada presensi alpa siswa yang sama pada tanggal itu dan tidak mengubah skor variabel. Kategori **Lainnya** mewajibkan keterangan. Pemulihan wajib mengacu pada pengurangan aktif dengan variabel sama dan tidak melebihi sisa; void pengurangan otomatis mem-void pemulihan terkait. Tunjukkan bahwa selama delta belum disahkan, transaksi yang mengubah skor ditolak dengan pesan **"Belum dikonfigurasi"**; siswa tanpa transaksi tetap memperoleh nilai awal 4,00 (R_S = 1) tanpa predikat "Sangat Baik". Monitoring menampilkan semester aktif.
 5a. **Agregasi per mapel & rulebase** — pada monitoring/rekap tunjukkan nilai dirata-ratakan per mapel lebih dulu, lalu rata-rata dari semua rata mapel (mapel dengan banyak catatan tidak lebih berbobot). Perlihatkan rekomendasi **bimbingan** untuk mapel yang ratanya di bawah KKM dan **pengayaan/pendalaman** untuk mapel yang mencapai ambang unggul; keduanya dapat muncul bersamaan dalam `daftar` rekomendasi yang sama. Bila skor berada di bawah `intervalBerisikoBawah`, muncul kalimat **prioritas tindak lanjut intensif** tanpa menambah kategori baru.
 6. **Login kepala sekolah** — rekap per kelas, daftar siswa berisiko, ekspor PDF rapor/laporan; bila rentang tanggal tidak diisi, laporan memakai semester aktif.
-7. **Login orang tua** — dashboard perkembangan anak, nilai, kehadiran, rekomendasi; pada halaman catatan sikap tampil ringkas `nilai`, `jumlahCatatan`, dan daftar tanggal/kategori/aspek/keterangan. Kalender monitoring menampilkan semua catatan dalam satu tanggal; tanggal tanpa catatan memakai keterangan netral "Tidak ada catatan kejadian pada tanggal ini", bukan predikat tertentu.
+7. **Login orang tua** — dashboard perkembangan anak, nilai, kehadiran, rekomendasi; pada halaman sikap tampil rata-rata, predikat, enam variabel, serta daftar tanggal/variabel/jenis/delta/keterangan. Kalender monitoring menampilkan semua catatan dalam satu tanggal; tanggal tanpa catatan memakai keterangan netral "Tidak ada catatan sikap pada tanggal ini", bukan predikat tertentu.
 8. **Ganti password** — dari menu Profil, tunjukkan validasi password kuat (minimal 8 karakter).
 9. **Logout** — tunjukkan kembalian ke halaman login.
 

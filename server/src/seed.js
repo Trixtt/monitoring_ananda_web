@@ -17,7 +17,6 @@ import {
   AuditLog
 } from './models/index.js'
 import { Op } from 'sequelize'
-import { penguranganUntuk } from './config/sikap.js'
 
 const MAPELS = ['Matematika', 'Bahasa Indonesia', 'Ilmu Pengetahuan Alam', 'Ilmu Pengetahuan Sosial', 'Pendidikan Pancasila', 'Pendidikan Agama dan Budi Pekerti', 'Pendidikan Jasmani, Olahraga, dan Kesehatan', 'Seni Budaya dan Prakarya', 'Bahasa Inggris']
 
@@ -231,17 +230,8 @@ async function seed() {
           tahunAjaranId: taAktif.id
         })
       }
-      // Contoh catatan kejadian memakai kategori dan pengurangan dari konfigurasi.
-      const kategoriDemo = 'Tidak mengerjakan tugas'
-      await Sikap.create({
-        siswaId: siswa.id,
-        jenis: 'sosial',
-        kategori: kategoriDemo,
-        pengurangan: penguranganUntuk(kategoriDemo),
-        tanggal: '2025-10-15',
-        catatan: 'Contoh catatan tugas yang belum dikumpulkan.',
-        tahunAjaranId: taAktif.id
-      })
+      // Tidak ada transaksi sikap demo: besaran pengurangan/pemulihan belum
+      // disahkan sekolah dan tidak boleh diisi angka rekaan.
     }
   }
 

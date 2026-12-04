@@ -44,11 +44,11 @@ describe('bobot SAW', () => {
 })
 
 describe('normalizeSikap', () => {
-  test('nilai dasar 100 menjadi 1 dan pengurangan menjadi proporsi 0-1', () => {
-    assert.equal(normalizeSikap(100), 1)
-    assert.equal(normalizeSikap(95), 0.95)
-    assert.equal(normalizeSikap(50), 0.5)
-    assert.equal(normalizeSikap(0), 0)
+  test('rata-rata rubrik 1-4 dinormalisasi min-max (rata-rata - 1) / 3', () => {
+    assert.equal(normalizeSikap(4), 1)
+    assert.equal(normalizeSikap(3.5), 0.8333333333333334)
+    assert.equal(normalizeSikap(2.5), 0.5)
+    assert.equal(normalizeSikap(1), 0)
   })
 
   test('nilai di luar rentang dibatasi ke 0 atau 1', () => {
@@ -59,39 +59,37 @@ describe('normalizeSikap', () => {
 })
 
 describe('totalPenguranganSikap', () => {
-  test('tanpa catatan negatif tidak ada pengurangan', () => {
+  test('tanpa transaksi tidak ada pengurangan', () => {
     assert.equal(totalPenguranganSikap([]), 0)
   })
 
-  test('satu catatan pengurangan 5 dijumlahkan sekali', () => {
-    assert.equal(totalPenguranganSikap([{ kategori: 'Tidak mengerjakan tugas', pengurangan: 5 }]), 5)
-  })
-
-  test('beberapa catatan dijumlahkan', () => {
+  test('delta pengurangan transaksi aktif dijumlahkan', () => {
     const catatan = [
-      { kategori: 'Tidak mengerjakan tugas', pengurangan: 5 },
-      { kategori: 'Berkelahi dengan teman', pengurangan: 10 },
-      { kategori: 'Memalak uang teman', pengurangan: 20 }
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 1, status: 'aktif' },
+      { variabel: 'Disiplin', jenisTransaksi: 'pengurangan', delta: 1.5, status: 'aktif' }
     ]
-    assert.equal(totalPenguranganSikap(catatan), 35)
+    assert.equal(totalPenguranganSikap(catatan), 2.5)
   })
 
-  test('snapshot pengurangan mengalahkan konfigurasi kategori', () => {
-    const catatan = [{ kategori: 'Tidak mengerjakan tugas', pengurangan: 7 }]
-    assert.equal(totalPenguranganSikap(catatan), 7)
-  })
-
-  test('catatan Bolos tidak menyumbang pengurangan sikap', () => {
-    const catatan = [{ kategori: 'Bolos', pengurangan: 0, kehadiranId: 77 }]
-    assert.equal(totalPenguranganSikap(catatan), 0)
-  })
-
-  test('aspek sosial dan spiritual masuk ke satu total yang sama', () => {
+  test('pemulihan, void, Bolos, dan baris legacy tidak dihitung', () => {
     const catatan = [
-      { kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', pengurangan: 5 },
-      { kategori: 'Tidak sopan kepada guru', jenis: 'spiritual', pengurangan: 10 }
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 1, status: 'aktif' },
+      { variabel: 'Jujur', jenisTransaksi: 'pemulihan', delta: 0.4, status: 'aktif' },
+      { variabel: 'Disiplin', jenisTransaksi: 'pengurangan', delta: 2, status: 'void' },
+      { kategori: 'Bolos', jenisTransaksi: 'pengurangan', delta: 0, status: 'aktif' },
+      { kategori: 'Tidak mengerjakan tugas', pengurangan: 5 }
     ]
-    assert.equal(totalPenguranganSikap(catatan), 15)
+    assert.equal(totalPenguranganSikap(catatan), 1)
+  })
+
+  test('pengurangan tiap variabel dijumlahkan walau nilai variabel dibatasi', () => {
+    const catatan = ['Jujur', 'Disiplin', 'Tanggung Jawab', 'Santun', 'Peduli', 'Kerja Sama'].map((variabel) => ({
+      variabel,
+      jenisTransaksi: 'pengurangan',
+      delta: 3,
+      status: 'aktif'
+    }))
+    assert.equal(totalPenguranganSikap(catatan), 18)
   })
 })
 
@@ -132,22 +130,24 @@ describe('hitungSkorData - kelengkapan', () => {
     assert.equal(h.lengkap, false)
     assert.equal(h.skor, null)
     assert.equal(h.kategori.kode, 'data_belum_lengkap')
-    // Tanpa catatan sikap berarti nilaiSikap 100, sehingga yang menggagalkan
-    // kelengkapan hanya nilai dan kehadiran.
+    // Tanpa catatan sikap berarti rata-rata tetap 4,00, sehingga yang
+    // menggagalkan kelengkapan hanya nilai dan kehadiran.
     assert.deepEqual(h.kelengkapan, { akademik: false, kehadiran: false, sikap: true })
-    assert.equal(h.detail.nilaiSikap, 100)
+    assert.equal(h.detail.nilaiSikap, 4)
     assert.equal(h.detail.totalPenguranganSikap, 0)
     assert.equal(h.detail.jumlahCatatanSikap, 0)
     assert.equal(h.detail.sikapTanpaCatatan, true)
   })
 
-  test('tanpa catatan sikap tetap lengkap dengan nilaiSikap 100', () => {
+  test('tanpa catatan sikap tetap lengkap dengan nilai awal rata-rata 4,00', () => {
     const h = hitungSkorData(lengkap, setting)
     assert.equal(h.lengkap, true)
     assert.equal(h.kategori.kode, 'aman')
     assert.equal(h.kelengkapan.sikap, true)
     assert.equal(h.skorSikap, 1)
-    assert.equal(h.detail.nilaiSikap, 100)
+    assert.equal(h.detail.nilaiSikap, 4)
+    assert.equal(h.detail.rataRataSikap, 4)
+    assert.equal(h.detail.predikatSikap.kode, 'SB')
     assert.equal(h.detail.jumlahCatatanSikap, 0)
     assert.equal(h.detail.sikapTanpaCatatan, true)
   })
@@ -168,41 +168,62 @@ describe('hitungSkorData - kelengkapan', () => {
 })
 
 describe('hitungSkorData - perhitungan', () => {
-  test('satu catatan pengurangan 5 menghasilkan nilaiSikap 95', () => {
+  test('satu pengurangan 3,00 pada Jujur menghasilkan rata-rata 3,50', () => {
     const h = hitungSkorData(
-      { ...lengkap, sikapCatatan: [{ kategori: 'Tidak mengerjakan tugas', pengurangan: 5 }] },
+      {
+        ...lengkap,
+        sikapCatatan: [{ variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 3, status: 'aktif' }]
+      },
       setting
     )
     assert.equal(h.lengkap, true)
-    assert.equal(h.detail.nilaiSikap, 95)
-    assert.equal(h.detail.totalPenguranganSikap, 5)
+    assert.equal(h.detail.nilaiSikap, 3.5)
+    assert.equal(h.detail.rataRataSikap, 3.5)
+    assert.equal(h.detail.predikatSikap.kode, 'B')
+    assert.equal(h.detail.totalPenguranganSikap, 3)
     assert.equal(h.detail.jumlahCatatanSikap, 1)
     assert.equal(h.detail.sikapTanpaCatatan, false)
-    assert.equal(h.skorSikap, 0.95)
-    assert.equal(h.skor, skorDari(1, 1, 0.95))
+    assert.equal(h.skorSikap, 0.8333)
+    assert.equal(h.skor, skorDari(1, 1, 0.8333))
     assert.equal(h.kategori.kode, 'aman')
   })
 
-  test('beberapa catatan dijumlahkan sebelum dinormalisasi', () => {
+  test('beberapa catatan pengurangan dijumlahkan sebelum dinormalisasi', () => {
     const catatan = [
-      { kategori: 'Tidak mengerjakan tugas', pengurangan: 5 },
-      { kategori: 'Berkelahi dengan teman', pengurangan: 10 },
-      { kategori: 'Memalak uang teman', pengurangan: 20 }
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 1.5, status: 'aktif' },
+      { variabel: 'Disiplin', jenisTransaksi: 'pengurangan', delta: 1.5, status: 'aktif' }
     ]
     const h = hitungSkorData({ ...lengkap, sikapCatatan: catatan }, setting)
-    assert.equal(h.detail.totalPenguranganSikap, 35)
-    assert.equal(h.detail.nilaiSikap, 65)
-    assert.equal(h.skorSikap, 0.65)
-    assert.equal(h.skor, skorDari(1, 1, 0.65))
+    assert.equal(h.detail.totalPenguranganSikap, 3)
+    assert.equal(h.detail.nilaiSikap, 3.5)
+    assert.equal(h.skorSikap, 0.8333)
+    assert.equal(h.skor, skorDari(1, 1, 0.8333))
   })
 
-  test('akumulasi pengurangan lebih dari 100 dibatasi ke nilaiSikap 0', () => {
-    const catatan = Array.from({ length: 6 }, () => ({ kategori: 'Membully teman/perundungan', pengurangan: 20 }))
+  test('pengurangan tiap variabel dibatasi sampai nilai minimum 1,00', () => {
+    const catatan = ['Jujur', 'Disiplin', 'Tanggung Jawab', 'Santun', 'Peduli', 'Kerja Sama'].map((variabel) => ({
+      variabel,
+      jenisTransaksi: 'pengurangan',
+      delta: 3,
+      status: 'aktif'
+    }))
     const h = hitungSkorData({ ...lengkap, sikapCatatan: catatan }, setting)
-    assert.equal(h.detail.totalPenguranganSikap, 120)
-    assert.equal(h.detail.nilaiSikap, 0)
+    assert.equal(h.detail.totalPenguranganSikap, 18)
+    assert.equal(h.detail.nilaiSikap, 1)
     assert.equal(h.skorSikap, 0)
     assert.equal(h.skor, skorDari(1, 1, 0))
+  })
+
+  test('pemulihan menaikkan nilai variabel terkait', () => {
+    const catatan = [
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 2, status: 'aktif' },
+      { variabel: 'Jujur', jenisTransaksi: 'pemulihan', delta: 1, status: 'aktif' }
+    ]
+    const h = hitungSkorData({ ...lengkap, sikapCatatan: catatan }, setting)
+    // Jujur = 4 - 2 + 1 = 3; rata-rata = (3 + 4*5) / 6 = 3.8333 -> 3.83.
+    assert.equal(h.detail.nilaiSikap, 3.83)
+    assert.equal(h.detail.totalPemulihanSikap, 1)
+    assert.equal(h.skorSikap, 0.9433)
   })
 
   test('catatan Bolos tidak mengurangi sikap; alpa mengurangi kehadiran saja', () => {
@@ -211,14 +232,14 @@ describe('hitungSkorData - perhitungan', () => {
         ...lengkap,
         hadirStatus: ['hadir', 'alpa'],
         totalHariSekolah: 2,
-        sikapCatatan: [{ kategori: 'Bolos', pengurangan: 0, kehadiranId: 77 }]
+        sikapCatatan: [{ kategori: 'Bolos', jenisTransaksi: 'pengurangan', delta: 0, kehadiranId: 77 }]
       },
       setting
     )
     assert.equal(h.skorKehadiran, 0.5)
     assert.equal(h.detail.jumlahAlpa, 1)
     assert.equal(h.detail.totalPenguranganSikap, 0)
-    assert.equal(h.detail.nilaiSikap, 100)
+    assert.equal(h.detail.nilaiSikap, 4)
     assert.equal(h.skorSikap, 1)
     assert.equal(h.skor, skorDari(1, 0.5, 1))
   })
@@ -230,24 +251,34 @@ describe('hitungSkorData - perhitungan', () => {
     assert.equal(h.detail.jumlahAlpa, 0)
   })
 
-  test('catatan sosial dan spiritual menghasilkan satu skor sikap', () => {
-    const catatan = [
-      { kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', pengurangan: 5 },
-      { kategori: 'Tidak sopan kepada guru', jenis: 'spiritual', pengurangan: 10 }
-    ]
+  test('enam variabel digabung menjadi satu rata-rata sikap', () => {
+    const catatan = ['Jujur', 'Disiplin', 'Tanggung Jawab', 'Santun', 'Peduli', 'Kerja Sama'].map((variabel) => ({
+      variabel,
+      jenisTransaksi: 'pengurangan',
+      delta: 0.5,
+      status: 'aktif'
+    }))
     const h = hitungSkorData({ ...lengkap, sikapCatatan: catatan }, setting)
-    assert.equal(h.detail.jumlahCatatanSikap, 2)
-    assert.equal(h.detail.totalPenguranganSikap, 15)
-    assert.equal(h.detail.nilaiSikap, 85)
-    assert.equal(h.skorSikap, 0.85)
-    assert.equal(h.skor, skorDari(1, 1, 0.85))
+    assert.equal(h.detail.jumlahCatatanSikap, 6)
+    assert.equal(h.detail.totalPenguranganSikap, 3)
+    assert.equal(h.detail.nilaiSikap, 3.5)
+    assert.deepEqual(h.detail.variabelSikap, {
+      Jujur: 3.5,
+      Disiplin: 3.5,
+      'Tanggung Jawab': 3.5,
+      Santun: 3.5,
+      Peduli: 3.5,
+      'Kerja Sama': 3.5
+    })
+    assert.equal(h.skorSikap, 0.8333)
+    assert.equal(h.skor, skorDari(1, 1, 0.8333))
   })
 
   test('akademik rata-rata tiap mapel dulu, bobot presisi dipakai sebelum pembulatan', () => {
     const catatan = [
-      { kategori: 'Memalak uang teman', pengurangan: 20 },
-      { kategori: 'Membully teman/perundungan', pengurangan: 20 },
-      { kategori: 'Berkelahi dengan teman', pengurangan: 10 }
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 3, status: 'aktif' },
+      { variabel: 'Disiplin', jenisTransaksi: 'pengurangan', delta: 3, status: 'aktif' },
+      { variabel: 'Santun', jenisTransaksi: 'pengurangan', delta: 3, status: 'aktif' }
     ]
     const h = hitungSkorData(
       {

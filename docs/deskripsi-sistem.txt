@@ -26,8 +26,10 @@ disampaikan secara jujur pada pembahasan.
 1.2 Dimensi yang Dipantau
     a. Akademik, berupa nilai per mata pelajaran.
     b. Kehadiran, berupa status hadir, izin, sakit, dan alpa.
-    c. Sikap, berupa catatan kejadian perilaku yang diberi aspek sosial atau
-       spiritual. Tidak ada penilaian harian skala 1 sampai 5.
+    c. Sikap, berupa rubrik enam variabel (Jujur, Disiplin, Tanggung Jawab,
+       Santun, Peduli, Kerja Sama) dengan skala 1,00 sampai 4,00. Guru mencatat
+       kejadian yang mengurangi variabel dan bukti perkembangan yang
+       memulihkannya; tidak ada penilaian sikap harian.
 
 1.3 Tujuan Dokumen
     a. Menjelaskan fungsi setiap modul dan aktivitas setiap aktor.
@@ -340,26 +342,33 @@ disampaikan secara jujur pada pembahasan.
     sehingga pengiriman ulang tidak membuat baris ganda. Controller memakai
     findOrCreate dan memperbarui status serta keterangan.
 
-5.9 Tabel sikap (catatan kejadian)
+5.9 Tabel sikap (rubrik enam variabel)
     - id: kunci primer.
     - siswaId: relasi ke siswa.
     - tahunAjaranId: relasi ke tahun ajaran.
-    - jenis: enum spiritual, sosial; dipakai sebagai aspek catatan, bukan dua
-      nilai tersendiri.
-    - kategori: teks nama kejadian (Bolos, Tidak mengerjakan tugas, Berkelahi
-      dengan teman, Memalak uang teman, Membully teman/perundungan, Berbicara
-      kotor kepada teman, Tidak sopan kepada guru, Lainnya).
-    - pengurangan: bilangan bulat yang tersimpan sebagai snapshot pada catatan.
-    - catatan: keterangan kejadian, teks opsional; wajib untuk kategori Lainnya.
+    - variabel: salah satu dari Jujur, Disiplin, Tanggung Jawab, Santun,
+      Peduli, Kerja Sama; null pada baris legacy dan catatan Bolos.
+    - jenisTransaksi: pengurangan atau pemulihan; null pada baris legacy.
+    - kategori: nama kejadian/perkembangan sesuai konfigurasi variabel.
+    - delta: DECIMAL(4,2) hasil pengurangan/pemulihan yang disahkan sekolah;
+      null bila aturan belum dikonfigurasi.
+    - refSikapId: relasi ke transaksi pengurangan yang dipulihkan; null untuk
+      transaksi pengurangan.
+    - status: aktif atau void; void menyimpan alasanVoid, voidBy, dan voidAt.
+    - catatan: keterangan kejadian/perkembangan, teks opsional.
     - tanggal: tanggal kejadian.
     - guruId: relasi ke users (pencatat), dapat null.
     - kehadiranId: relasi ke kehadiran, dapat null; unik bila diisi.
+    - Kolom legacy (jenis, pengurangan, dsb.) dipertahankan sebagai arsip dan
+      tidak dihitung pada rekap baru.
     - Timestamps.
-    Catatan: kolom nilai 1-5 sudah dihapus oleh migrasi
-    20261128000000-catatan-kejadian-sikap.cjs. Controller menolak duplikat
-    dengan kunci siswa, kategori, aspek, keterangan, tanggal, tahun ajaran, dan
-    kehadiran. Angka pengurangan per kategori adalah konfigurasi teknis awal
-    pada server/src/config/sikap.js, bukan kutipan keputusan kepala sekolah.
+    Catatan: migrasi 20261203000000-sikap-rubrik-variabel.cjs bersifat aditif
+    dan tidak mengubah/menghapus data lama. Baris baru mengisi jenis 'sosial'
+    hanya sebagai placeholder internal agar kolom lama tetap NOT NULL, bukan
+    aspek penilaian. Controller menolak duplikat dan memvalidasi pemulihan agar
+    mengacu pada pengurangan aktif dengan variabel sama dan tidak melebihi sisa.
+    Besaran delta per kategori berada pada server/src/config/sikap.js dan masih
+    null sampai disahkan sekolah.
 
 5.10 Tabel artikel
     - id: kunci primer.
@@ -504,22 +513,29 @@ disampaikan secara jujur pada pembahasan.
     WhatsApp dikirim terpisah hanya untuk nilai akademik.
 
 6.5 Alur Input Catatan Sikap
-    1. Wali kelas memilih siswa, kategori kejadian, aspek sosial/spiritual,
-       tanggal kejadian, dan keterangan bila perlu.
-    2. Catatan dibuat hanya saat ada kejadian yang benar-benar diamati. Tidak
-       ada penilaian angka 1 sampai 5 dan tidak ada kewajiban mengisi setiap
-       hari.
-    3. Server memvalidasi tanggal terhadap rentang semester aktif. Untuk
-       kategori Lainnya, aspek dan keterangan wajib diisi.
-    4. Kategori Bolos wajib memiliki baris presensi alpa yang cocok pada siswa
-       dan tanggal yang sama; tahunAjaranId diambil dari baris Kehadiran
-       tersebut. Bila tidak ada, catatan ditolak tanpa membuat/mengubah
-       presensi.
-    5. Server menyimpan pengurangan dari konfigurasi sebagai snapshot pada
-       catatan, mencatat guruId, dan menolak duplikat dengan kunci siswa,
-       kategori, aspek, keterangan, tanggal, tahun ajaran, dan kehadiran.
-    6. Skor sikap = max(0, 100 - totalPengurangan), lalu R_S = skor/100. Tanpa
-       catatan berarti tidak ada pengurangan, bukan predikat tertentu.
+    1. Wali kelas memilih siswa dan jenis transaksi: pengurangan (kejadian)
+       atau pemulihan (perkembangan/perbaikan).
+    2. Untuk pengurangan, wali kelas memilih variabel, kategori, tanggal, dan
+       keterangan bila perlu. Untuk pemulihan, wali kelas memilih transaksi
+       pengurangan aktif yang akan dipulihkan, kategori pemulihan, tanggal, dan
+       keterangan.
+    3. Catatan dibuat hanya saat ada kejadian atau bukti perbaikan yang diamati;
+       tidak ada kewajiban mengisi setiap hari dan tidak ada input skor manual.
+    4. Server memvalidasi tanggal terhadap rentang semester aktif, variabel
+       resmi, kategori sesuai konfigurasi, dan keterangan wajib untuk kategori
+       Lainnya.
+    5. Pemulihan harus mengacu pada transaksi pengurangan aktif dengan variabel
+       yang sama dan tidak boleh melebihi sisa pengurangan yang dapat
+       dipulihkan. Void pada pengurangan otomatis mem-void pemulihan terkait.
+    6. Kategori Bolos hanya disimpan sebagai informasi kehadiran dengan delta 0
+       dan variabel kosong; kategori ini wajib memiliki baris presensi alpa yang
+       cocok. Dampaknya hanya pada kriteria Kehadiran.
+    7. Server menyimpan delta dari konfigurasi sebagai snapshot, mencatat guruId,
+       dan menolak duplikat. Bila aturan delta belum disahkan (null), transaksi
+       yang mengubah skor ditolak dengan pesan "Belum dikonfigurasi".
+    8. Rekap per variabel: nilai = clamp(4,00 - totalPengurangan +
+       totalPemulihan, 1,00, 4,00); rata-rata adalah rata-rata enam variabel;
+       predikat SB/B/C/K dan normalisasi R_S = (rata-rata - 1) / 3.
     Catatan: notifikasi dalam aplikasi dikirim kepada orang tua setiap kali
     catatan sikap tersimpan.
 
@@ -615,15 +631,18 @@ disampaikan secara jujur pada pembahasan.
     totalHari, kriteria dinyatakan tidak lengkap dan skor akhir tidak dihitung.
 
 7.4 Normalisasi Sikap
-    totalPengurangan = jumlah pengurangan seluruh catatan pada semester aktif.
-    nilaiSikap = max(0, 100 - totalPengurangan).
-    skorSikap = nilaiSikap / 100.
-    Kategori Bolos memiliki pengurangan 0; dampaknya hanya pada kehadiran (alpa).
-    Bila tidak ada catatan pada semester aktif, nilaiSikap = 100 sehingga
-    skorSikap = 1. Ini adalah konsekuensi model catatan insidental, bukan
-    predikat "Sangat Baik". Kriteria sikap selalu dianggap lengkap; tidak ada
-    tombol konfirmasi "sudah dipantau tanpa kejadian". Aspek sosial/spiritual
-    hanya informasi pendukung pada catatan, bukan dua nilai yang dirata-rata.
+    Setiap variabel mulai dari 4,00 pada awal semester. Untuk variabel v:
+    totalPengurangan(v) = jumlah delta transaksi pengurangan aktif.
+    totalPemulihan(v) = jumlah delta transaksi pemulihan aktif.
+    nilai(v) = clamp(4,00 - totalPengurangan(v) + totalPemulihan(v), 1,00, 4,00).
+    rataRataSikap = rata-rata nilai enam variabel.
+    Predikat: SB 3,51-4,00; B 2,51-3,50; C 1,51-2,50; K 1,00-1,50.
+    skorSikap = R_S = clamp((rataRataSikap - 1) / 3, 0, 1).
+    Kategori Bolos memiliki delta 0 dan variabel kosong; dampaknya hanya pada
+    kehadiran (alpa). Tanpa transaksi, setiap variabel tetap 4,00 sehingga
+    R_S = 1. Ini adalah konsekuensi nilai awal semester, bukan predikat "Sangat
+    Baik". Catatan semester lain tidak mengurangi nilai semester aktif. Baris
+    legacy dan transaksi void tidak dihitung.
 
 7.5 Skor Akhir
     skor = (bobotAkademik x skorAkademik)
@@ -718,28 +737,30 @@ disampaikan secara jujur pada pembahasan.
     Contoh 1 (lengkap, baik):
     - Nilai 100 -> R_A = 1,00.
     - Kehadiran hadir, izin, sakit dari 3 hari wajib -> R_K = 3/3 = 1,00.
-    - Tidak ada catatan sikap -> nilaiSikap = 100 -> R_S = 1,00.
+    - Tidak ada transaksi sikap -> semua variabel 4,00 -> rata-rata 4,00 -> R_S = 1,00.
     - Skor = 1 x 4/13 + 1 x 4/13 + 1 x 5/13 = 1,0000 -> aman.
 
     Contoh 2 (izin/sakit tidak menurunkan, alpa menurunkan):
     - Nilai rata-rata 85 -> R_A = 0,85.
     - Kehadiran hadir, izin, sakit, alpa dari 4 hari -> R_K = 3/4 = 0,75.
-    - Tiga catatan dengan pengurangan total 50 (Memalak 20 + Membully 20 +
-      Tidak sopan 10) -> nilaiSikap = 50 -> R_S = 0,50.
-    - Skor = 0,85 x 4/13 + 0,75 x 4/13 + 0,50 x 5/13
-           = 8,9/13 = 0,6846 -> aman (>= 0,67).
+    - Misal delta resmi: Jujur -1,50, Disiplin -1,00, Santun -0,50, sehingga
+      nilai Jujur 2,50, Disiplin 3,00, Santun 3,50, tiga variabel lain 4,00.
+    - rata-rata = (2,50 + 3,00 + 3,50 + 4,00 + 4,00 + 4,00) / 6 = 3,50.
+    - R_S = (3,50 - 1) / 3 = 0,8333.
+    - Skor = 0,85 x 4/13 + 0,75 x 4/13 + 0,8333 x 5/13
+           = 10,5665/13 = 0,8128 -> aman (>= 0,67).
 
-    Contoh 3 (tanpa catatan sikap, kebijakan final):
-    - nilaiSikap = 100 -> R_S = 1,00.
+    Contoh 3 (tanpa transaksi sikap, kebijakan final):
+    - Semua variabel 4,00 -> R_S = 1,00.
     - Bila nilai dan kehadiran lengkap, skor dihitung final dan kategori
       ditentukan seperti biasa (BUKAN data_belum_lengkap).
 
 7.11 Catatan Pembahasan
     a. Normalisasi memakai pembagi tetap, bukan x/max; penjelasan ini harus
        konsisten dengan kode dan README.
-    b. Bobot sikap paling besar (5/13); siswa tanpa catatan memperoleh
-       nilaiSikap 100 (R_S = 1) karena tidak ada pengurangan, bukan karena
-       diberi predikat tertentu.
+    b. Bobot sikap paling besar (5/13); siswa tanpa transaksi memperoleh
+       R_S = 1 karena nilai awal semester 4,00, bukan karena diberi predikat
+       tertentu. Transaksi void dan baris legacy tidak dihitung.
     c. Ambang rekomendasi bawaan 0,65/0,65/0,80 dapat dikonfigurasi Admin.
     d. Periode default semester aktif; denominator kehadiran tetap tanggal
        yang tercatat, tanpa kalender/libur baru.
@@ -843,8 +864,9 @@ disampaikan secara jujur pada pembahasan.
     h. Menerima notifikasi aktivitas nilai.
     i. Menginput kehadiran harian.
     j. Melihat kalender kehadiran.
-    k. Membuat catatan kejadian sikap dengan kategori dan aspek sosial/spiritual.
-    l. Melihat riwayat catatan sikap.
+    k. Membuat transaksi pengurangan/pemulihan sikap pada enam variabel dan
+       mem-void transaksi dengan alasan.
+    l. Melihat rekap enam variabel dan riwayat transaksi sikap.
     m. Melihat rekomendasi tindak lanjut.
     n. Menggunakan pemilihan kelas yang tersimpan untuk kenyamanan.
 
@@ -1357,17 +1379,22 @@ US-038
     Cerita   : Sebagai wali kelas, saya ingin mencatat kejadian sikap siswa agar
                pembinaan karakter terdokumentasi.
     Kriteria :
-    1. Wali kelas memilih siswa, kategori kejadian, aspek sosial/spiritual,
-       tanggal kejadian, dan keterangan bila perlu. Kategori Lainnya mensyaratkan
-       aspek dan keterangan.
-    2. Tidak ada input nilai 1 sampai 5. Pengurangan diambil dari konfigurasi
-       teknis dan disimpan sebagai snapshot pada catatan.
+    1. Wali kelas memilih siswa, jenis transaksi (pengurangan/pemulihan),
+       variabel, kategori, tanggal, dan keterangan bila perlu. Pemulihan wajib
+       mengacu pada pengurangan aktif dengan variabel sama.
+    2. Tidak ada input nilai manual. Besaran delta diambil dari konfigurasi
+       resmi dan disimpan sebagai snapshot pada transaksi; kategori Lainnya
+       mensyaratkan keterangan.
     3. Tanggal di luar semester aktif ditolak; data tersimpan pada tahun ajaran
-       yang berlaku.
-    4. Kategori Bolos ditolak bila tidak ada presensi alpa yang cocok; dampaknya
+       yang berlaku dan catatan semester lain tidak mencampuri nilai berjalan.
+    4. Pemulihan tidak boleh melebihi sisa pengurangan; void pengurangan
+       otomatis mem-void pemulihan terkait.
+    5. Kategori Bolos ditolak bila tidak ada presensi alpa yang cocok; dampaknya
        hanya pada kehadiran.
-    5. Tanpa catatan, nilaiSikap = 100 (R_S = 1) sebagai konsekuensi model, bukan
-       predikat "Sangat Baik".
+    6. Bila delta belum disahkan (null), transaksi yang mengubah skor ditolak
+       dengan pesan "Belum dikonfigurasi".
+    7. Tanpa transaksi, setiap variabel tetap 4,00 sehingga R_S = 1 sebagai
+       konsekuensi nilai awal semester, bukan predikat "Sangat Baik".
 
 US-039
     Aktor    : Wali kelas.
@@ -1685,8 +1712,10 @@ US-061
     |                     | 0-100; tanggal YYYY-MM-DD                    |
     | Kehadiran           | tanggal wajib; daftar wajib; status enum;    |
     |                     | keterangan maks 255                          |
-    | Catatan sikap       | siswa wajib; kategori; aspek sosial/spiritual  |
-    |                     | keterangan maks 1000; tanggal opsional       |
+    | Catatan sikap       | siswa wajib; variabel enum 6 pilihan atau   |
+    |                     | kosong untuk Bolos; jenis pengurangan/       |
+    |                     | pemulihan; kategori; refSikapId untuk        |
+    |                     | pemulihan; keterangan maks 2000; tanggal     |
     | ABK                 | status boolean; catatan maks 1000            |
     | Laporan             | judul maks 200; kelas opsional; kategori     |
     |                     | maks 50; tanggal mulai/akhir opsional        |
@@ -1977,15 +2006,14 @@ US-061
     - Sekitar 42 akun orang tua.
     - Sekitar 168 nilai, empat nilai per siswa.
     - Sekitar 630 catatan kehadiran, 15 per siswa.
-    - Sekitar 42 catatan sikap, satu per siswa, memakai kategori "Tidak
-      mengerjakan tugas" dan pengurangan dari konfigurasi (bukan skala 1-5).
+    - Tidak ada catatan sikap demo; transaksi sikap dibuat manual oleh wali
+      kelas setelah kepala sekolah mengesahkan besaran delta pada konfigurasi.
     - Empat artikel: tiga publish dan satu draft.
     - Satu konfigurasi SPK default.
     - Tahun ajaran 2025/2026 aktif dengan semester Ganjil; rentang Ganjil
       2025-07-14 s/d 2025-12-21 dan Genap 2026-01-05 s/d 2026-06-21.
-    - Data contoh nilai (2025-10-11 s/d 14), kehadiran (2025-10-01 s/d 15),
-      dan sikap (2025-10-15) berada di semester Ganjil agar dashboard tidak
-      kosong.
+    - Data contoh nilai (2025-10-11 s/d 14) dan kehadiran (2025-10-01 s/d 15)
+      berada di semester Ganjil agar dashboard tidak kosong.
 
     Seed bersifat idempoten dengan memeriksa keberadaan data sebelum membuat.
     Variabel SEED_FORCE=true menghapus dan membuat ulang data.
@@ -2076,10 +2104,12 @@ US-061
        mengirim bila memungkinkan.
     7. Lupa password hanya panduan statis; reset dilakukan admin.
     8. API nilai mendukung lampiran, tetapi antarmuka belum menyediakan unggah.
-    9. Catatan sikap duplikat ditolak di controller berdasarkan kunci siswa,
-       kategori, aspek, keterangan, tanggal, tahun ajaran, dan kehadiran.
-    10. Siswa tanpa catatan sikap memperoleh nilaiSikap 100 (R_S = 1), bukan
-        predikat tertentu dan bukan data_belum_lengkap.
+    9. Transaksi sikap duplikat ditolak di controller berdasarkan kunci siswa,
+       variabel, jenis transaksi, kategori, keterangan, tanggal, tahun ajaran,
+       refSikapId, dan kehadiran.
+     10. Siswa tanpa transaksi sikap memperoleh nilai awal 4,00 pada semua
+         variabel sehingga R_S = 1, bukan predikat tertentu dan bukan
+         data_belum_lengkap.
     11. Kategori Tips pada artikel tidak konsisten dengan enum model/validator.
     12. Endpoint daftar artikel menerima filter status tanpa autentikasi,
         sehingga draft berpotensi terbaca publik.
@@ -2117,9 +2147,11 @@ US-061
         kembali; jumlah catatan pada satu mapel tidak menambah bobotnya.
     34. Rulebase mapel (kkmMapel 70, ambangUnggul 85, skala 0-100) dapat
         diatur Admin; hasilnya masuk rekomendasi.daftar tanpa kartu UI baru.
-    35. Angka pengurangan per kategori catatan sikap adalah konfigurasi teknis
-        awal pada server/src/config/sikap.js, bukan keputusan resmi kepala
-        sekolah. Perubahan angka tidak mengubah riwayat yang sudah tersimpan.
+    35. Besaran delta pengurangan/pemulihan per kategori adalah konfigurasi
+        pada server/src/config/sikap.js dan masih null sampai disahkan kepala
+        sekolah. Selama null, transaksi yang mengubah skor ditolak dengan
+        pesan "Belum dikonfigurasi". Perubahan konfigurasi tidak mengubah
+        snapshot transaksi yang sudah tersimpan.
     36. Migrasi 20261128000000-catatan-kejadian-sikap.cjs hanya membersihkan
         baris demo pada tabel sikap; tabel lain tidak diubah. Backup wajib
         karena cabang down tidak memulihkan data demo. Migrasi sudah dijalankan
@@ -2128,19 +2160,21 @@ US-061
     37. Bolos hanya disimpan bila ada presensi alpa yang cocok pada siswa,
         tanggal kejadian, dan tahun ajaran aktif. Jika tidak ada presensi yang
         cocok, catatan ditolak; sistem tidak membuat presensi otomatis.
-    38. Tujuh kategori baku memakai aspek Sosial dan ditolak bila dikirim
-        sebagai Spiritual. Kategori Lainnya dapat memakai Sosial atau Spiritual
-        dan keterangannya wajib diisi.
-    39. Jumlah catatan ditampilkan termasuk "0 catatan" pada dashboard guru dan
-        orang tua sebagai informasi pendukung, bukan kriteria SAW tambahan.
-        Revisi lanjutan ini tidak menambah migrasi atau mengubah struktur data.
+    38. Kategori pada transaksi baru mengikuti konfigurasi per variabel.
+        Kategori Lainnya wajib memiliki keterangan. Kolom legacy `jenis`
+        (spiritual/sosial) hanya dipertahankan untuk kompatibilitas skema dan
+        tidak lagi menjadi aspek penilaian.
+    39. Jumlah transaksi ditampilkan termasuk "0 transaksi" pada dashboard guru
+        dan orang tua sebagai informasi pendukung, bukan kriteria SAW tambahan.
+        Rubrik enam variabel memakai migrasi aditif 20261203000000; data lama
+        dipertahankan sebagai arsip legacy.
 
 15.3 Catatan untuk Pembahasan Bab 4
     a. Jelaskan bahwa sistem mengimplementasikan SAW dengan normalisasi skala
        tetap dan sebutkan alasan pemilihan tersebut.
     b. Bahas bobot sikap yang paling besar (5/13) dan keputusan bahwa siswa
-       tanpa catatan memperoleh nilaiSikap 100 (R_S = 1) sebagai konsekuensi
-       model catatan insidental, bukan predikat "Sangat Baik".
+       tanpa transaksi memperoleh R_S = 1 karena nilai awal semester 4,00 pada
+       enam variabel, bukan predikat "Sangat Baik".
     c. Jelaskan bahwa kategori ditentukan oleh dua batas interval dengan
        urutan tervalidasi (tiga kategori), batas berisiko menjadi penanda
        prioritas, serta ambang rekomendasi yang dapat diatur Admin, termasuk

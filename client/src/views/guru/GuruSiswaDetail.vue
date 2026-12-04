@@ -119,29 +119,62 @@
 
       <!-- Catatan Sikap -->
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Riwayat Catatan Sikap</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Sikap (Rubrik Enam Variabel)</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+              {{ skor?.detail?.jumlahCatatanSikap ?? sikap.length }} transaksi aktif pada periode ini.
+            </p>
+          </div>
+          <div v-if="!skor?.abk" class="text-right">
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Rata-rata</p>
+            <p class="font-title-lg text-deep-navy dark:text-ice-white">
+              {{ formatRataSikap(skor?.detail?.rataRataSikap) }}
+              <span v-if="skor?.detail?.predikatSikap" class="badge ml-1">
+                {{ skor.detail.predikatSikap.kode }} &middot; {{ skor.detail.predikatSikap.label }}
+              </span>
+            </p>
+          </div>
+        </div>
+        <div v-if="!skor?.abk && skor?.detail?.variabelSikap" class="px-5 pt-4 grid grid-cols-2 md:grid-cols-3 gap-3 border-b border-surface-variant dark:border-white/10 pb-4">
+          <div
+            v-for="(skorVariabel, variabel) in skor.detail.variabelSikap"
+            :key="variabel"
+            class="rounded-xl border border-surface-variant dark:border-white/10 p-3"
+          >
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ variabel }}</p>
+            <p class="font-title-md text-deep-navy dark:text-ice-white">{{ Number(skorVariabel).toFixed(2) }}</p>
+          </div>
         </div>
         <div class="table-shell">
           <table class="table-base">
             <thead>
               <tr>
                 <th>Tanggal</th>
-                <th>Jenis Kejadian</th>
-                <th>Aspek</th>
+                <th>Variabel</th>
+                <th>Jenis</th>
+                <th>Kategori</th>
+                <th>Perubahan</th>
                 <th>Keterangan</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="s in sikap" :key="s.id">
                 <td>{{ formatTanggal(s.tanggal) }}</td>
-                <td class="font-label-md text-deep-navy dark:text-ice-white">{{ s.kategori }}</td>
-                <td class="capitalize">{{ s.aspek }}</td>
+                <td class="font-label-md text-deep-navy dark:text-ice-white">{{ labelVariabelSikap(s) }}</td>
+                <td class="capitalize">{{ labelJenisSikap(s) }}</td>
+                <td>{{ s.kategori }}</td>
+                <td>{{ labelDeltaSikap(s) }}</td>
                 <td class="text-on-surface-variant dark:text-ice-white/60">{{ s.keterangan || '-' }}</td>
+                <td>
+                  <span v-if="s.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-ice-white/60">Dibatalkan</span>
+                  <span v-else class="badge bg-status-aman/10 text-status-aman">Aktif</span>
+                </td>
               </tr>
               <tr v-if="!sikap.length">
-                <td colspan="4" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">
-                  Belum ada catatan kejadian pada periode ini.
+                <td colspan="7" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">
+                  Belum ada transaksi sikap pada periode ini.
                 </td>
               </tr>
             </tbody>
@@ -216,6 +249,30 @@ const breakdown = computed(() => {
     { label: 'Sikap', value: skor.value.skorSikap }
   ].filter((bar) => bar.value != null)
 })
+
+function formatRataSikap(nilai) {
+  const angka = Number(nilai)
+  return Number.isFinite(angka) ? angka.toFixed(2) : '-'
+}
+
+function labelVariabelSikap(item) {
+  if (item.legacy) return 'Arsip lama'
+  if (item.bolos) return 'Kehadiran'
+  return item.variabel || '-'
+}
+
+function labelJenisSikap(item) {
+  if (item.legacy) return '-'
+  if (item.bolos) return 'Informasi'
+  return item.jenisTransaksi === 'pemulihan' ? 'Pemulihan' : 'Pengurangan'
+}
+
+function labelDeltaSikap(item) {
+  if (item.legacy) return '-'
+  if (!item.variabel) return 'Tidak mengubah nilai'
+  if (item.delta == null) return 'Belum dikonfigurasi'
+  return `${Number(item.delta).toFixed(2)} poin`
+}
 
 const borderRekomendasi = computed(() => {
   const map = {

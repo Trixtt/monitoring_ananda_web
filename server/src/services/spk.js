@@ -1,5 +1,5 @@
 import { Nilai, Kehadiran, Sikap, SettingSpk, Siswa, TahunAjaran } from '../models/index.js'
-import { hitungNilaiSikap, penguranganUntuk } from '../config/sikap.js'
+import { hitungRekapSikap } from '../config/sikap.js'
 import { Op } from 'sequelize'
 
 // Bobot hasil keputusan: Akademik 4, Kehadiran 4, Sikap 5 dari total 13.
@@ -73,21 +73,19 @@ async function tentukanRentang(tahunAjaranId, rentang) {
   return rentangSemester(ta)
 }
 
-export function normalizeSikap(nilaiSikap) {
-  // Nilai sikap 0-100 dari catatan kejadian; semua kriteria SAW bersifat benefit.
-  const hasil = Number(nilaiSikap) / 100
-  return Math.min(1, Math.max(0, Number.isFinite(hasil) ? hasil : 0))
+export function normalizeSikap(rataRataSikap) {
+  // Rubrik 6 variabel memakai skala 1.00-4.00. Normalisasi min-max:
+  // R_S = (rata-rata - 1) / (4 - 1), dibatasi 0..1.
+  const angka = Number(rataRataSikap)
+  if (!Number.isFinite(angka)) return 0
+  const hasil = (angka - 1) / 3
+  return Math.min(1, Math.max(0, hasil))
 }
 
 export function totalPenguranganSikap(catatan = []) {
-  return (Array.isArray(catatan) ? catatan : []).reduce((jumlah, item) => {
-    if (item === null || item === undefined) return jumlah
-    const mentah = typeof item === 'object'
-      ? (item.pengurangan ?? penguranganUntuk(item.kategori))
-      : item
-    const nilai = Number(mentah)
-    return jumlah + (Number.isFinite(nilai) && nilai > 0 ? nilai : 0)
-  }, 0)
+  // Sumber kebenaran tetap rekap rubrik: hanya transaksi aktif dengan
+  // variabel resmi yang dihitung; baris legacy dan Bolos diabaikan.
+  return hitungRekapSikap(catatan).totalPengurangan
 }
 
 export function kategoriDariSkor(skor, setting) {
@@ -150,7 +148,11 @@ function hasilBelumLengkap(siswaId, kelengkapan, detail = {}, setting = {}) {
       jumlahHadirEfektif: detail.jumlahHadirEfektif ?? null,
       jumlahAlpa: detail.jumlahAlpa ?? null,
       nilaiSikap: detail.nilaiSikap ?? null,
+      rataRataSikap: detail.rataRataSikap ?? null,
+      variabelSikap: detail.variabelSikap ?? null,
+      predikatSikap: detail.predikatSikap ?? null,
       totalPenguranganSikap: detail.totalPenguranganSikap ?? null,
+      totalPemulihanSikap: detail.totalPemulihanSikap ?? null,
       jumlahCatatanSikap: detail.jumlahCatatanSikap ?? null,
       sikapTanpaCatatan: detail.sikapTanpaCatatan ?? false
     },
@@ -164,9 +166,9 @@ function hasilBelumLengkap(siswaId, kelengkapan, detail = {}, setting = {}) {
  *
  * totalHariSekolah: jumlah tanggal unik yang tercatat pada tahun
  *   ajaran/periode berjalan (denominator tetap tanggal tercatat).
- * sikapCatatan: catatan kejadian yang tersimpan pada periode berjalan.
- *   Nilai sikap dihitung dari dasar 100 dikurangi pengurangan yang relevan.
- *   Tanpa catatan berarti tidak ada pengurangan, bukan predikat tertentu.
+ * sikapCatatan: transaksi sikap pada periode berjalan.
+ *   Nilai sikap dihitung dari rata-rata enam variabel rubrik (skala 1-4),
+ *   lalu dinormalisasi min-max menjadi (rata-rata - 1) / 3.
  */
 export function hitungSkorData(
   { nilaiRows = [], hadirStatus = [], sikapCatatan = [], totalHariSekolah = null },
@@ -186,10 +188,11 @@ export function hitungSkorData(
     : null
 
   const daftarCatatan = Array.isArray(sikapCatatan) ? sikapCatatan : []
+  const rekapSikap = hitungRekapSikap(daftarCatatan)
   const penguranganSikap = totalPenguranganSikap(daftarCatatan)
-  const nilaiSikap = hitungNilaiSikap(daftarCatatan)
+  const nilaiSikap = rekapSikap.rataRata
   const skorSikap = normalizeSikap(nilaiSikap)
-  const sikapTanpaCatatan = daftarCatatan.length === 0
+  const sikapTanpaCatatan = rekapSikap.jumlahCatatan === 0
 
   const kelengkapan = {
     akademik: perMapel.length > 0,
@@ -204,8 +207,12 @@ export function hitungSkorData(
     jumlahHadirEfektif,
     jumlahAlpa,
     nilaiSikap,
+    rataRataSikap: rekapSikap.rataRata,
+    variabelSikap: rekapSikap.variabel,
+    predikatSikap: rekapSikap.predikat,
     totalPenguranganSikap: penguranganSikap,
-    jumlahCatatanSikap: daftarCatatan.length,
+    totalPemulihanSikap: rekapSikap.totalPemulihan,
+    jumlahCatatanSikap: rekapSikap.jumlahCatatan,
     sikapTanpaCatatan
   }
 
@@ -349,6 +356,13 @@ export function rekomendasiUntuk(hasil, mapelTerlemah = null) {
   if (sikapRendah) {
     daftar.push('Lakukan pendekatan personal / coaching kepada siswa dan orang tua')
     daftar.push('Bina karakter melalui kegiatan kelas dan pembiasaan positif')
+    const variabel = hasil?.detail?.variabelSikap
+    if (variabel && typeof variabel === 'object') {
+      const terendah = Object.entries(variabel).sort((a, b) => Number(a[1]) - Number(b[1]))[0]
+      if (terendah) {
+        daftar.push(`Fokus pembinaan variabel sikap terendah: ${terendah[0]} (${Number(terendah[1]).toFixed(2)})`)
+      }
+    }
   }
 
   // Rulebase berbasis rata-rata per mapel. Dua aturan dapat muncul bersamaan

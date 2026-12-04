@@ -36,7 +36,9 @@
                 <th>Absen</th>
                 <th>NISN</th>
                 <th>Nama</th>
-                <th>Skor</th>
+                <th v-for="v in VARIABEL" :key="v" class="text-center" :title="v">{{ singkat(v) }}</th>
+                <th class="text-center">Rata-rata</th>
+                <th class="text-center">Predikat</th>
                 <th>Kondisi</th>
                 <th>Mapel Terlemah</th>
                 <th></th>
@@ -52,7 +54,14 @@
                     <span v-if="item.siswa.statusABK" class="badge bg-status-abk/15 text-status-abk dark:bg-status-abk/20">ABK</span>
                   </span>
                 </td>
-                <td>{{ item.skor.abk ? '-' : formatSkor(item.skor.skor) }}</td>
+                <td v-for="v in VARIABEL" :key="v" class="text-center">
+                  {{ formatVariabel(item, v) }}
+                </td>
+                <td class="text-center font-label-md">{{ formatRata(item) }}</td>
+                <td class="text-center">
+                  <span v-if="item.skor.detail?.predikatSikap" class="badge">{{ item.skor.detail.predikatSikap.kode }}</span>
+                  <span v-else>-</span>
+                </td>
                 <td><StatusBadge :kode="item.skor.kategori.kode" /></td>
                 <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.mapelTerlemah || '-' }}</td>
                 <td>
@@ -67,7 +76,7 @@
                 </td>
               </tr>
               <tr v-if="!data.list.length">
-                <td colspan="7" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Belum ada siswa di kelas ini</td>
+                <td :colspan="VARIABEL.length + 8" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Belum ada siswa di kelas ini</td>
               </tr>
             </tbody>
           </table>
@@ -83,7 +92,6 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../../services/api'
-import { formatSkor } from '../../utils/format'
 import { exportCsv } from '../../utils/exportCsv'
 import StatusBadge from '../../components/StatusBadge.vue'
 import StatCard from '../../components/StatCard.vue'
@@ -97,6 +105,8 @@ const loading = ref(true)
 
 const kelas = ref(null)
 
+const VARIABEL = ['Jujur', 'Disiplin', 'Tanggung Jawab', 'Santun', 'Peduli', 'Kerja Sama']
+
 const LABEL_KONDISI = {
   aman: 'Aman',
   perhatian: 'Perlu Perhatian',
@@ -105,16 +115,45 @@ const LABEL_KONDISI = {
   data_belum_lengkap: 'Data Belum Lengkap'
 }
 
+const SINGKAT = {
+  Jujur: 'JJR',
+  Disiplin: 'DSP',
+  'Tanggung Jawab': 'TJG',
+  Santun: 'SNT',
+  Peduli: 'PDL',
+  'Kerja Sama': 'KJS'
+}
+
+function singkat(variabel) {
+  return SINGKAT[variabel] || variabel
+}
+
+function formatVariabel(item, variabel) {
+  const nilai = item.skor?.detail?.variabelSikap?.[variabel]
+  return nilai != null ? Number(nilai).toFixed(2) : '-'
+}
+
+function formatRata(item) {
+  const nilai = item.skor?.detail?.rataRataSikap
+  return nilai != null ? Number(nilai).toFixed(2) : '-'
+}
+
 function exportData() {
   const rows = data.value.list.map((item) => [
     item.siswa.nomorAbsen,
     item.siswa.nisn,
     item.siswa.nama,
-    item.skor.abk ? '' : formatSkor(item.skor.skor),
+    ...VARIABEL.map((v) => formatVariabel(item, v)),
+    formatRata(item),
+    item.skor.detail?.predikatSikap?.kode || '',
     LABEL_KONDISI[item.skor.kategori.kode] || item.skor.kategori.kode,
     item.mapelTerlemah || ''
   ])
-  exportCsv(`rekap-${kelas.value.nama}.csv`.replace(/[^\w-]+/g, '-'), ['Absen', 'NISN', 'Nama', 'Skor', 'Kondisi', 'Mapel Terlemah'], rows)
+  exportCsv(
+    `rekap-${kelas.value.nama}.csv`.replace(/[^\w-]+/g, '-'),
+    ['Absen', 'NISN', 'Nama', ...VARIABEL, 'Rata-rata', 'Predikat', 'Kondisi', 'Mapel Terlemah'],
+    rows
+  )
 }
 
 onMounted(async () => {

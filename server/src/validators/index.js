@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { KATEGORI_SIKAP } from '../config/sikap.js'
+import { VARIABEL_SIKAP } from '../config/sikap.js'
 
 const tanggal = z
   .string()
@@ -176,29 +176,36 @@ export const sikapBulkSchema = z.object({
       z
         .object({
           siswaId: idInt,
-          kategori: z.enum(KATEGORI_SIKAP, { message: 'Kategori catatan tidak valid' }),
-          jenis: z.enum(['sosial', 'spiritual'], { message: 'Aspek harus sosial atau spiritual' }).optional(),
-          catatan: z.string().max(1000).nullable().optional(),
-          tanggal: tanggal.optional()
+          variabel: z.enum(VARIABEL_SIKAP, { message: 'Variabel sikap tidak valid' }).optional(),
+          kategori: z.string().min(1, 'Kategori wajib diisi').max(100),
+          jenisTransaksi: z.enum(['pengurangan', 'pemulihan']).optional(),
+          catatan: z.string().max(2000).nullable().optional(),
+          tanggal: tanggal.optional(),
+          refSikapId: idInt.optional()
         })
         .superRefine((item, ctx) => {
-          if (item.kategori === 'Lainnya') {
-            if (!item.jenis) {
-              ctx.addIssue({ code: 'custom', path: ['jenis'], message: 'Aspek wajib dipilih untuk kategori Lainnya.' })
-            }
-            if (!String(item.catatan || '').trim()) {
-              ctx.addIssue({ code: 'custom', path: ['catatan'], message: 'Keterangan wajib diisi untuk kategori Lainnya.' })
-            }
-          } else if (item.jenis === 'spiritual') {
-            ctx.addIssue({
-              code: 'custom',
-              path: ['jenis'],
-              message: `Kategori ${item.kategori} harus menggunakan aspek Sosial.`
-            })
+          const jenisTransaksi = item.jenisTransaksi === 'pemulihan' ? 'pemulihan' : 'pengurangan'
+          const bolos = item.kategori === 'Bolos'
+          const lainnya = /^lainnya/i.test(item.kategori) || /^lainnya/i.test(String(item.kategori))
+          if (!bolos && !item.variabel) {
+            ctx.addIssue({ code: 'custom', path: ['variabel'], message: 'Variabel sikap wajib dipilih.' })
+          }
+          if (bolos && jenisTransaksi === 'pemulihan') {
+            ctx.addIssue({ code: 'custom', path: ['kategori'], message: 'Kategori Bolos tidak dapat dipulihkan sebagai transaksi sikap.' })
+          }
+          if (lainnya && !String(item.catatan || '').trim()) {
+            ctx.addIssue({ code: 'custom', path: ['catatan'], message: 'Keterangan wajib diisi untuk kategori Lainnya.' })
+          }
+          if (jenisTransaksi === 'pemulihan' && !item.refSikapId) {
+            ctx.addIssue({ code: 'custom', path: ['refSikapId'], message: 'Pemulihan wajib mengacu pada catatan kejadian sebelumnya.' })
           }
         })
     )
     .min(1, 'Minimal satu catatan')
+})
+
+export const sikapVoidSchema = z.object({
+  alasan: z.string().min(1, 'Alasan pembatalan wajib diisi').max(1000)
 })
 
 export const abkSchema = z.object({

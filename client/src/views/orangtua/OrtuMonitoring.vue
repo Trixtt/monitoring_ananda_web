@@ -4,7 +4,7 @@
       <h1 class="page-title">Monitor Anak</h1>
       <p class="page-subtitle">{{ siswa?.nama }} &middot; Kelas {{ siswa?.kelas?.nama }} &middot; {{ tahunAjaran || '' }}</p>
       <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
-        Pantau kehadiran dan catatan sikap Ananda. Catatan dibuat hanya saat ada kejadian yang perlu disampaikan.
+        Pantau kehadiran dan perkembangan sikap Ananda. Catatan dibuat hanya saat ada kejadian atau bukti perbaikan perilaku.
       </p>
     </div>
 
@@ -23,6 +23,48 @@
     </EmptyState>
 
     <template v-else>
+      <!-- Ringkasan sikap rubrik enam variabel -->
+      <div v-if="data?.rekapSikap" class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Ringkasan Sikap</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+              Nilai enam variabel pada semester ini (skala 1,00&ndash;4,00).
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Rata-rata / Predikat</p>
+            <p class="font-title-lg text-deep-navy dark:text-ice-white">
+              {{ data.rekapSikap.rataRata != null ? Number(data.rekapSikap.rataRata).toFixed(2) : '-' }}
+              <span v-if="data.rekapSikap.predikat" class="badge ml-1">
+                {{ data.rekapSikap.predikat.kode }} &middot; {{ data.rekapSikap.predikat.label }}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div
+            v-for="item in data.rekapSikap.detail || []"
+            :key="item.variabel"
+            class="rounded-xl border border-surface-variant dark:border-white/10 p-3"
+          >
+            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ item.variabel }}</p>
+            <p class="font-title-md text-deep-navy dark:text-ice-white">{{ Number(item.nilai).toFixed(2) }}</p>
+            <p class="font-body-sm text-on-surface-variant dark:text-ice-white/50">
+              {{ item.jumlahPengurangan }} pengurangan &middot; {{ item.jumlahPemulihan }} pemulihan
+            </p>
+          </div>
+        </div>
+
+        <p v-if="data.rekapSikap.belumDikonfigurasi" class="font-label-sm text-status-perhatian">
+          Sebagian besaran pengurangan/pemulihan belum dikonfigurasi oleh sekolah, sehingga belum memengaruhi nilai.
+        </p>
+        <p v-else-if="data.rekapSikap.tanpaCatatan" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+          Belum ada transaksi sikap pada semester ini. Catatan dibuat hanya saat ada kejadian atau bukti perkembangan.
+        </p>
+      </div>
+
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <!-- Kalender Kehadiran -->
         <ContributionCalendar
@@ -76,11 +118,32 @@
           </button>
         </div>
         <p v-if="detailSikap.kosong" class="font-body-md text-on-surface-variant dark:text-ice-white/60">
-          Tidak ada catatan kejadian pada tanggal ini.
+          Tidak ada catatan sikap pada tanggal ini.
         </p>
         <template v-else>
           <div v-for="(item, i) in detailSikap.daftar" :key="item.id || i" class="py-2 border-b border-surface-variant dark:border-white/10 last:border-0">
-            <p class="font-label-md text-deep-navy dark:text-ice-white">{{ item.kategori }} <span class="font-body-sm text-on-surface-variant dark:text-ice-white/60">&middot; {{ item.aspek }}</span></p>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="font-label-md text-deep-navy dark:text-ice-white">
+                  {{ item.kategori }}
+                  <span class="font-body-sm text-on-surface-variant dark:text-ice-white/60">
+                    &middot; {{ item.legacy ? 'Arsip lama' : (item.variabel || 'Kehadiran') }}
+                  </span>
+                </p>
+                <p v-if="item.legacy" class="font-label-sm text-on-surface-variant dark:text-ice-white/50">
+                  Catatan sebelum rubrik enam variabel. Tidak dihitung pada nilai baru.
+                </p>
+                <p v-else-if="item.variabel" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                  {{ item.jenisTransaksi === 'pemulihan' ? 'Pemulihan' : 'Pengurangan' }}
+                  <template v-if="item.delta != null"> {{ Number(item.delta).toFixed(2) }} poin</template>
+                  <template v-else> &middot; besaran belum dikonfigurasi</template>
+                </p>
+                <p v-else-if="item.bolos" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                  Tercatat sebagai informasi kehadiran; tidak mengurangi nilai sikap.
+                </p>
+              </div>
+              <span v-if="item.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-ice-white/60">Dibatalkan</span>
+            </div>
             <p v-if="item.keterangan" class="font-body-md text-on-surface-variant dark:text-ice-white/60">Keterangan: {{ item.keterangan }}</p>
           </div>
         </template>
@@ -143,7 +206,7 @@ const cellsSikap = computed(() => {
     const iso = `${tahun.value}-${String(bulan.value + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
     const rec = data.value?.sikap?.find((s) => s.tanggal === iso)
     if (rec?.daftar?.length) {
-      cells[iso] = { cls: 'bg-sky-500', tip: `${rec.daftar.length} catatan kejadian`, info: rec }
+      cells[iso] = { cls: 'bg-sky-500', tip: `${rec.daftar.length} catatan sikap`, info: rec }
     } else {
       cells[iso] = { cls: 'bg-surface-variant/50 dark:bg-white/10', tip: 'Tidak ada catatan', empty: true, info: { tanggal: iso, daftar: [] } }
     }
@@ -158,7 +221,7 @@ const legendKehadiran = [
 ]
 
 const legendSikap = [
-  { cls: 'bg-sky-500', label: 'Ada catatan kejadian' }
+  { cls: 'bg-sky-500', label: 'Ada catatan sikap' }
 ]
 
 function statusBadge(status) {

@@ -694,7 +694,7 @@ const navLinks = [
 const bars = [
   { label: 'Nilai Akademik', value: '85', color: 'text-light-teal', bar: 'bg-light-teal', percent: '85%' },
   { label: 'Kehadiran', value: '96%', color: 'text-light-teal', bar: 'bg-light-teal', percent: '96%' },
-  { label: 'Skor Sikap', value: '95', color: 'text-status-aman', bar: 'bg-status-aman', percent: '95%' }
+  { label: 'Sikap (6 variabel)', value: '3,50', color: 'text-status-aman', bar: 'bg-status-aman', percent: '83%' }
 ]
 
 const aspek = [
@@ -744,7 +744,7 @@ const stats = [
 
 const faqs = [
   { q: 'Bagaimana orang tua mendapatkan akun?', a: 'Akun orang tua dibuat oleh admin/wali kelas dan dibagikan langsung. Setelah masuk, Anda bisa melihat nilai, kehadiran, catatan sikap, dan rekomendasi perkembangan anak.' },
-  { q: 'Apa yang dimaksud catatan sikap?', a: 'Catatan sikap adalah catatan kejadian perilaku yang dibuat guru hanya saat ada kejadian yang perlu disampaikan, bukan penilaian angka harian. Skor sikap dihitung dari nilai dasar 100 dikurangi pengurangan tiap catatan pada semester berjalan.' },
+  { q: 'Apa yang dimaksud catatan sikap?', a: 'Catatan sikap adalah catatan kejadian dan bukti perbaikan perilaku yang dibuat guru hanya saat ada hal yang perlu disampaikan, bukan penilaian harian. Nilai memakai rubrik enam variabel (Jujur, Disiplin, Tanggung Jawab, Santun, Peduli, Kerja Sama) dengan skala 1,00–4,00. Besaran pengurangan/pemulihan ditetapkan sekolah.' },
   { q: 'Apa itu metode SAW?', a: 'SAW (Simple Additive Weighting) adalah metode sistem pendukung keputusan yang menghitung skor berdasarkan bobot nilai akademik, kehadiran, dan sikap, lalu mengklasifikasikan siswa ke dalam tiga kondisi.' },
   { q: 'Apakah nilai yang diinput langsung terlihat?', a: 'Ya. Nilai dan kehadiran langsung diperbarui. Orang tua mendapat notifikasi saat guru mencatat kejadian sikap.' },
   { q: 'Bagaimana cara reset kata sandi?', a: 'Anda dapat memilih menu "Lupa Kata Sandi" di halaman masuk. Jika masih terkendala, hubungi admin sekolah untuk reset.' },
@@ -770,7 +770,7 @@ const alur = ref([
     label: 'Catatan Sikap',
     icon: 'favorite',
     step: 'Langkah 3',
-    desc: 'Guru mencatat kejadian sikap hanya saat ada perilaku yang perlu didokumentasikan. Skor dihitung dari 100 dikurangi pengurangan catatan pada semester berjalan.',
+    desc: 'Guru mencatat kejadian dan bukti perbaikan perilaku pada enam variabel sikap dengan skala 1,00–4,00, hanya saat ada hal yang perlu didokumentasikan.',
     preview: []
   },
   {

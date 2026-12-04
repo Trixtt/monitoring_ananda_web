@@ -60,7 +60,7 @@
                 <th>Nama</th>
                 <th class="text-right">Rata Nilai</th>
                 <th class="text-right">Hadir</th>
-                <th class="text-right">Skor Sikap</th>
+                <th class="text-right">Rata Sikap</th>
                 <th class="text-right">Jml Nilai</th>
                 <th>Mapel Terlemah</th>
                 <th>Kondisi</th>
@@ -79,9 +79,9 @@
                 <td class="text-right font-label-md">{{ item.skor.abk ? '-' : item.skor.detail.rataNilai }}</td>
                 <td class="text-right font-label-md">{{ item.skor.abk ? '-' : persen(item.skor.skorKehadiran) }}</td>
                 <td class="text-right font-label-md">
-                  <span>{{ item.skor.abk ? '-' : item.skor.detail.nilaiSikap }}</span>
+                  <span>{{ item.skor.abk ? '-' : formatRataSikap(item.skor.detail) }}</span>
                   <span v-if="!item.skor.abk" class="block font-label-sm text-on-surface-variant dark:text-ice-white/60">
-                    {{ item.skor.detail.jumlahCatatanSikap ?? 0 }} catatan
+                    {{ item.skor.detail.predikatSikap?.kode || '-' }} &middot; {{ item.skor.detail.jumlahCatatanSikap ?? 0 }} transaksi
                   </span>
                 </td>
                 <td class="text-right">{{ item.jumlahNilai }}</td>
@@ -125,6 +125,11 @@ const loading = ref(true)
 const kelasOptions = ref([])
 const filterKategori = ref('')
 const cari = ref('')
+
+function formatRataSikap(detail) {
+  const nilai = Number(detail?.nilaiSikap)
+  return Number.isFinite(nilai) ? nilai.toFixed(2) : '-'
+}
 
 const ringkas = computed(() => {
   const r = { aman: 0, perhatian: 0, berisiko: 0, data_belum_lengkap: 0, abk: 0, total: data.value?.list.length || 0 }

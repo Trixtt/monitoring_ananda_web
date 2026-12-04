@@ -2,14 +2,18 @@ import { afterEach, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Op } from 'sequelize'
 import {
-  NILAI_DASAR_SIKAP,
-  KATEGORI_SIKAP,
-  PENGURANGAN_SIKAP,
-  penguranganUntuk,
-  hitungNilaiSikap
+  VARIABEL_SIKAP,
+  KATEGORI_SIKAP_PER_VARIABEL,
+  KATEGORI_PEMULIHAN_PER_VARIABEL,
+  NILAI_AWAL_SIKAP,
+  predikatSikap,
+  normalisasiSikapRataRata,
+  hitungRekapSikap,
+  cariAturanKategori
 } from '../src/config/sikap.js'
-import { sikapBulkSchema } from '../src/validators/index.js'
+import { sikapBulkSchema, sikapVoidSchema } from '../src/validators/index.js'
 import { bisaAksesSiswa } from '../src/services/aksesKelas.js'
+import { validasiItemSikap, sisaPemulihan } from '../src/services/sikap.js'
 import { Sikap, Kehadiran, Siswa, TahunAjaran, User, sequelize } from '../src/models/index.js'
 import { guruSikapBulk } from '../src/controllers/guruController.js'
 import { ortuSikap } from '../src/controllers/ortuController.js'
@@ -51,120 +55,222 @@ function siapkanTahunDanAkses(siswaRows) {
   ganti(sequelize, 'transaction', async (callback) => callback({}))
 }
 
-describe('konfigurasi catatan sikap', () => {
-  test('nilai dasar dan daftar kategori sesuai revisi v1.1', () => {
-    assert.equal(NILAI_DASAR_SIKAP, 100)
-    assert.deepEqual(KATEGORI_SIKAP, [
-      'Bolos',
-      'Tidak mengerjakan tugas',
-      'Berkelahi dengan teman',
-      'Memalak uang teman',
-      'Membully teman/perundungan',
-      'Berbicara kotor kepada teman',
-      'Tidak sopan kepada guru',
-      'Lainnya'
+describe('konfigurasi rubrik sikap', () => {
+  test('enam variabel resmi dan nilai awal 4,00', () => {
+    assert.deepEqual(VARIABEL_SIKAP, [
+      'Jujur',
+      'Disiplin',
+      'Tanggung Jawab',
+      'Santun',
+      'Peduli',
+      'Kerja Sama'
     ])
+    assert.equal(NILAI_AWAL_SIKAP, 4)
   })
 
-  test('pengurangan teknis sementara per kategori', () => {
-    assert.equal(PENGURANGAN_SIKAP.Bolos, 0)
-    assert.equal(PENGURANGAN_SIKAP['Tidak mengerjakan tugas'], 5)
-    assert.equal(PENGURANGAN_SIKAP['Berkelahi dengan teman'], 10)
-    assert.equal(PENGURANGAN_SIKAP['Memalak uang teman'], 20)
-    assert.equal(PENGURANGAN_SIKAP['Membully teman/perundungan'], 20)
-    assert.equal(PENGURANGAN_SIKAP['Berbicara kotor kepada teman'], 5)
-    assert.equal(PENGURANGAN_SIKAP['Tidak sopan kepada guru'], 10)
-    assert.equal(PENGURANGAN_SIKAP.Lainnya, 5)
-    assert.equal(penguranganUntuk('Kategori tidak dikenal'), 0)
+  test('semua besaran pengurangan/pemulihan belum dikonfigurasi', () => {
+    for (const variabel of VARIABEL_SIKAP) {
+      const daftar = KATEGORI_SIKAP_PER_VARIABEL[variabel]
+      const pemulihan = KATEGORI_PEMULIHAN_PER_VARIABEL[variabel]
+      assert.ok(Array.isArray(daftar) && daftar.length > 0, variabel)
+      assert.ok(Array.isArray(pemulihan) && pemulihan.length > 0, variabel)
+      assert.ok(daftar.every((item) => item.delta === null), variabel)
+      assert.ok(pemulihan.every((item) => item.delta === null), variabel)
+    }
   })
 
-  test('hitungNilaiSikap memakai dasar 100 dan snapshot pengurangan', () => {
-    assert.equal(hitungNilaiSikap([]), 100)
-    assert.equal(hitungNilaiSikap([{ kategori: 'Tidak mengerjakan tugas', pengurangan: 5 }]), 95)
+  test('pencarian aturan berdasarkan kode/label dan jenis transaksi', () => {
     assert.equal(
-      hitungNilaiSikap([
-        { kategori: 'Tidak mengerjakan tugas', pengurangan: 5 },
-        { kategori: 'Berkelahi dengan teman', pengurangan: 10 }
-      ]),
-      85
+      cariAturanKategori({ variabel: 'Jujur', kategori: 'ketidakjujuran' })?.label,
+      'Ketidakjujuran/berbohong'
     )
-    assert.equal(hitungNilaiSikap(Array.from({ length: 6 }, () => ({ pengurangan: 20 }))), 0)
-    assert.equal(hitungNilaiSikap([{ kategori: 'Bolos', pengurangan: 0 }]), 100)
-    assert.equal(hitungNilaiSikap([{ kategori: 'Tidak mengerjakan tugas', pengurangan: 7 }]), 93)
+    assert.ok(
+      cariAturanKategori({ variabel: 'Jujur', kategori: 'perbaikan_perilaku', jenisTransaksi: 'pemulihan' })
+    )
+    assert.equal(
+      cariAturanKategori({ variabel: 'Jujur', kategori: 'perbaikan_perilaku', jenisTransaksi: 'pengurangan' }),
+      null
+    )
   })
 
-  test('aspek sosial dan spiritual tidak dibuat dua nilai sikap', () => {
-    const catatan = [
-      { kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', pengurangan: 5 },
-      { kategori: 'Lainnya', jenis: 'spiritual', pengurangan: 10 }
-    ]
-    assert.equal(hitungNilaiSikap(catatan), 85)
+  test('predikat rata-rata skala 1,00-4,00', () => {
+    assert.deepEqual(predikatSikap(4), { kode: 'SB', label: 'Sangat Baik' })
+    assert.deepEqual(predikatSikap(3.51), { kode: 'SB', label: 'Sangat Baik' })
+    assert.deepEqual(predikatSikap(3.5), { kode: 'B', label: 'Baik' })
+    assert.deepEqual(predikatSikap(2.51), { kode: 'B', label: 'Baik' })
+    assert.deepEqual(predikatSikap(2.5), { kode: 'C', label: 'Cukup' })
+    assert.deepEqual(predikatSikap(1.51), { kode: 'C', label: 'Cukup' })
+    assert.deepEqual(predikatSikap(1.5), { kode: 'K', label: 'Kurang' })
+    assert.equal(predikatSikap(null), null)
+  })
+
+  test('normalisasi SAW min-max (rata-rata - 1) / 3', () => {
+    assert.equal(normalisasiSikapRataRata(4), 1)
+    assert.equal(normalisasiSikapRataRata(2.5), 0.5)
+    assert.equal(normalisasiSikapRataRata(1), 0)
+    assert.equal(normalisasiSikapRataRata(5), 1)
+    assert.equal(normalisasiSikapRataRata(0), 0)
+  })
+})
+
+describe('hitungRekapSikap', () => {
+  test('tanpa transaksi memakai nilai awal 4,00 untuk enam variabel', () => {
+    const rekap = hitungRekapSikap([])
+    assert.equal(rekap.jumlahCatatan, 0)
+    assert.equal(rekap.tanpaCatatan, true)
+    assert.equal(rekap.rataRata, 4)
+    assert.deepEqual(rekap.variabel, Object.fromEntries(VARIABEL_SIKAP.map((v) => [v, 4])))
+  })
+
+  test('pengurangan dan pemulihan hanya memengaruhi variabel terkait dan dibatasi 1-4', () => {
+    const rekap = hitungRekapSikap([
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 0.5, status: 'aktif' },
+      { variabel: 'Jujur', jenisTransaksi: 'pemulihan', delta: 0.2, status: 'aktif' },
+      { variabel: 'Disiplin', jenisTransaksi: 'pengurangan', delta: 5, status: 'aktif' }
+    ])
+    assert.equal(rekap.variabel.Jujur, 3.7)
+    assert.equal(rekap.variabel.Disiplin, 1)
+    assert.equal(rekap.variabel.Santun, 4)
+    assert.equal(rekap.totalPengurangan, 5.5)
+    assert.equal(rekap.totalPemulihan, 0.2)
+  })
+
+  test('baris void dan baris legacy tidak dihitung', () => {
+    const rekap = hitungRekapSikap([
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: 1, status: 'void' },
+      { variabel: null, jenisTransaksi: null, kategori: 'Tidak mengerjakan tugas', pengurangan: 5 },
+      { kategori: 'Bolos', jenisTransaksi: 'pengurangan', delta: 0, status: 'aktif' }
+    ])
+    // Void, baris legacy, dan Bolos (tanpa variabel) tidak masuk rekap.
+    assert.equal(rekap.jumlahCatatan, 0)
+    assert.equal(rekap.rataRata, 4)
+    assert.equal(rekap.totalPengurangan, 0)
+  })
+
+  test('transaksi dengan delta tidak valid menandai belum dikonfigurasi', () => {
+    const rekap = hitungRekapSikap([
+      { variabel: 'Jujur', jenisTransaksi: 'pengurangan', delta: null, status: 'aktif' }
+    ])
+    assert.equal(rekap.belumDikonfigurasi, true)
+    assert.equal(rekap.variabel.Jujur, 4)
+  })
+})
+
+describe('validasiItemSikap', () => {
+  test('menolak variabel di luar enam variabel resmi', () => {
+    const hasil = validasiItemSikap({ variabel: 'Pintar', kategori: 'ketidakjujuran' })
+    assert.equal(hasil.status, 400)
+  })
+
+  test('menolak transaksi skor karena besaran belum dikonfigurasi', () => {
+    const hasil = validasiItemSikap({ variabel: 'Jujur', kategori: 'ketidakjujuran' })
+    assert.equal(hasil.status, 422)
+    assert.equal(hasil.belumDikonfigurasi, true)
+  })
+
+  test('Bolos tidak mengubah skor dan bukan pemulihan', () => {
+    const hasil = validasiItemSikap({ kategori: 'Bolos' })
+    assert.equal(hasil.status, 200)
+    assert.equal(hasil.bolos, true)
+    assert.equal(hasil.delta, 0)
+    assert.equal(validasiItemSikap({ kategori: 'Bolos', jenisTransaksi: 'pemulihan' }).status, 400)
+  })
+
+  test('pemulihan wajib mengacu ke catatan kejadian', () => {
+    const hasil = validasiItemSikap({
+      variabel: 'Jujur',
+      kategori: 'perbaikan_perilaku',
+      jenisTransaksi: 'pemulihan'
+    })
+    assert.equal(hasil.status, 400)
+    assert.match(hasil.message, /kejadian sebelumnya/)
+  })
+})
+
+describe('sisaPemulihan', () => {
+  test('mengurangi delta kejadian asal dengan pemulihan aktif', async () => {
+    ganti(Sikap, 'findAll', async () => [
+      { delta: 0.3, status: 'aktif' },
+      { delta: 0.2, status: 'aktif' }
+    ])
+    const sisa = await sisaPemulihan({ id: 1, delta: 1 })
+    assert.equal(sisa, 0.5)
   })
 })
 
 describe('validator sikapBulkSchema', () => {
-  test('menerima kategori dan aspek yang dikenal', () => {
+  test('menerima transaksi pengurangan dengan variabel resmi', () => {
     const hasil = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', catatan: 'Tugas belum dikumpulkan', tanggal: '2025-10-15' }]
+      daftar: [{
+        siswaId: 5,
+        variabel: 'Jujur',
+        kategori: 'ketidakjujuran',
+        catatan: 'Tidak jujur saat ulangan',
+        tanggal: '2025-10-15'
+      }]
     })
     assert.equal(hasil.success, true)
-    assert.equal(hasil.data.daftar[0].kategori, 'Tidak mengerjakan tugas')
   })
 
-  test('kategori Lainnya wajib memiliki aspek dan keterangan', () => {
-    const tanpaAspek = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Lainnya', catatan: 'Perilaku lain' }]
-    })
-    assert.equal(tanpaAspek.success, false)
-    assert.ok(tanpaAspek.error.issues.some((i) => i.path.includes('jenis')))
-
-    const tanpaKeterangan = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Lainnya', jenis: 'spiritual' }]
-    })
-    assert.equal(tanpaKeterangan.success, false)
-    assert.ok(tanpaKeterangan.error.issues.some((i) => i.path.includes('catatan')))
-  })
-
-  test('kategori baku hanya menerima aspek Sosial', () => {
-    for (const kategori of KATEGORI_SIKAP.filter((item) => item !== 'Lainnya')) {
-      const hasil = sikapBulkSchema.safeParse({
-        daftar: [{ siswaId: 5, kategori, jenis: 'sosial' }]
-      })
-      assert.equal(hasil.success, true, kategori)
-    }
-  })
-
-  test('kategori baku menolak aspek Spiritual', () => {
+  test('variabel wajib untuk kategori selain Bolos', () => {
     const hasil = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Berkelahi dengan teman', jenis: 'spiritual' }]
+      daftar: [{ siswaId: 5, kategori: 'ketidakjujuran' }]
     })
     assert.equal(hasil.success, false)
-    assert.ok(hasil.error.issues.some((i) => i.path.includes('jenis')))
+    assert.ok(hasil.error.issues.some((i) => i.path.includes('variabel')))
   })
 
-  test('kategori Lainnya menerima Sosial atau Spiritual bila keterangan diisi', () => {
-    for (const jenis of ['sosial', 'spiritual']) {
-      const hasil = sikapBulkSchema.safeParse({
-        daftar: [{ siswaId: 5, kategori: 'Lainnya', jenis, catatan: 'Perilaku lain' }]
-      })
-      assert.equal(hasil.success, true, jenis)
-    }
+  test('variabel di luar daftar ditolak', () => {
+    const hasil = sikapBulkSchema.safeParse({
+      daftar: [{ siswaId: 5, variabel: 'Pintar', kategori: 'ketidakjujuran' }]
+    })
+    assert.equal(hasil.success, false)
   })
 
-  test('kategori di luar daftar dan aspek selain sosial/spiritual ditolak', () => {
-    const kategoriSalah = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Nilai 3' }]
+  test('kategori Lainnya wajib memiliki keterangan', () => {
+    const hasil = sikapBulkSchema.safeParse({
+      daftar: [{ siswaId: 5, variabel: 'Jujur', kategori: 'lainnya_jujur' }]
     })
-    assert.equal(kategoriSalah.success, false)
+    assert.equal(hasil.success, false)
+    assert.ok(hasil.error.issues.some((i) => i.path.includes('catatan')))
+  })
 
-    const aspekSalah = sikapBulkSchema.safeParse({
-      daftar: [{ siswaId: 5, kategori: 'Berkelahi dengan teman', jenis: 'akademik' }]
+  test('pemulihan wajib memiliki refSikapId', () => {
+    const hasil = sikapBulkSchema.safeParse({
+      daftar: [{
+        siswaId: 5,
+        variabel: 'Jujur',
+        kategori: 'perbaikan_perilaku',
+        jenisTransaksi: 'pemulihan',
+        catatan: 'Menunjukkan perbaikan'
+      }]
     })
-    assert.equal(aspekSalah.success, false)
+    assert.equal(hasil.success, false)
+    assert.ok(hasil.error.issues.some((i) => i.path.includes('refSikapId')))
+  })
+
+  test('Bolos tidak wajib variabel dan tidak dapat dipulihkan', () => {
+    assert.equal(
+      sikapBulkSchema.safeParse({ daftar: [{ siswaId: 5, kategori: 'Bolos', tanggal: '2025-10-15' }] }).success,
+      true
+    )
+    assert.equal(
+      sikapBulkSchema.safeParse({
+        daftar: [{ siswaId: 5, kategori: 'Bolos', jenisTransaksi: 'pemulihan', refSikapId: 1 }]
+      }).success,
+      false
+    )
   })
 
   test('minimal satu catatan wajib ada', () => {
     assert.equal(sikapBulkSchema.safeParse({ daftar: [] }).success, false)
+  })
+})
+
+describe('validator sikapVoidSchema', () => {
+  test('alasan pembatalan wajib diisi', () => {
+    assert.equal(sikapVoidSchema.safeParse({ alasan: '' }).success, false)
+    assert.equal(sikapVoidSchema.safeParse({ alasan: 'Salah input' }).success, true)
   })
 })
 
@@ -186,7 +292,14 @@ describe('akses wali kelas', () => {
     await guruSikapBulk(
       {
         user: wali,
-        body: { daftar: [{ siswaId: 6, kategori: 'Berkelahi dengan teman', jenis: 'sosial', tanggal: '2025-10-15' }] }
+        body: {
+          daftar: [{
+            siswaId: 6,
+            variabel: 'Jujur',
+            kategori: 'ketidakjujuran',
+            tanggal: '2025-10-15'
+          }]
+        }
       },
       res
     )
@@ -197,13 +310,12 @@ describe('akses wali kelas', () => {
 })
 
 describe('guruSikapBulk', () => {
-  test('menyimpan kategori, aspek, pengurangan, dan guru yang membuat', async () => {
+  test('menolak transaksi skor selama besaran belum dikonfigurasi', async () => {
     siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    ganti(Sikap, 'findOne', async () => null)
-    const dibuat = []
-    ganti(Sikap, 'create', async (data) => {
-      dibuat.push({ ...data, id: dibuat.length + 1 })
-      return dibuat[dibuat.length - 1]
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
     })
 
     const res = buatRes()
@@ -213,9 +325,9 @@ describe('guruSikapBulk', () => {
         body: {
           daftar: [{
             siswaId: 5,
-            kategori: 'Tidak mengerjakan tugas',
-            jenis: 'sosial',
-            catatan: 'Tugas belum dikumpulkan',
+            variabel: 'Jujur',
+            kategori: 'ketidakjujuran',
+            catatan: 'Tidak jujur saat ulangan',
             tanggal: '2025-10-15'
           }]
         }
@@ -223,51 +335,42 @@ describe('guruSikapBulk', () => {
       res
     )
 
-    assert.equal(res.statusCode, 200)
-    assert.deepEqual(res.body, { message: '1 catatan sikap disimpan.', tersimpan: 1, duplikat: 0 })
-    assert.equal(dibuat.length, 1)
-    assert.equal(dibuat[0].siswaId, 5)
-    assert.equal(dibuat[0].kategori, 'Tidak mengerjakan tugas')
-    assert.equal(dibuat[0].jenis, 'sosial')
-    assert.equal(dibuat[0].pengurangan, 5)
-    assert.equal(dibuat[0].guruId, 3)
-    assert.equal(dibuat[0].tahunAjaranId, 9)
-    // Catatan non-Bolos tidak mengirim kehadiranId; database mengisi NULL.
-    assert.ok(dibuat[0].kehadiranId == null)
+    assert.equal(res.statusCode, 422)
+    assert.equal(res.body.belumDikonfigurasi, true)
+    assert.match(res.body.message, /belum dikonfigurasi/i)
+    assert.equal(dibuat, 0)
   })
 
-  test('pengiriman ulang request yang sama tidak menggandakan catatan', async () => {
+  test('menolak kategori yang tidak terdaftar pada variabel', async () => {
     siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    let tersimpan = null
-    ganti(Sikap, 'findOne', async () => tersimpan)
-    const dibuat = []
-    ganti(Sikap, 'create', async (data) => {
-      tersimpan = { ...data, id: 1 }
-      dibuat.push(tersimpan)
-      return tersimpan
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
     })
 
-    const req = {
-      user: wali,
-      body: {
-        daftar: [{ siswaId: 5, kategori: 'Tidak sopan kepada guru', jenis: 'sosial', tanggal: '2025-10-15' }]
-      }
-    }
-    const resPertama = buatRes()
-    await guruSikapBulk(req, resPertama)
-    const resKedua = buatRes()
-    await guruSikapBulk(req, resKedua)
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: {
+          daftar: [{
+            siswaId: 5,
+            variabel: 'Disiplin',
+            kategori: 'ketidakjujuran',
+            tanggal: '2025-10-15'
+          }]
+        }
+      },
+      res
+    )
 
-    assert.deepEqual(resPertama.body, { message: '1 catatan sikap disimpan.', tersimpan: 1, duplikat: 0 })
-    assert.deepEqual(resKedua.body, {
-      message: '0 catatan sikap disimpan. 1 catatan duplikat dilewati.',
-      tersimpan: 0,
-      duplikat: 1
-    })
-    assert.equal(dibuat.length, 1)
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /tidak terdaftar/)
+    assert.equal(dibuat, 0)
   })
 
-  test('Bolos terhubung ke presensi alpa yang cocok pada siswa, tanggal, dan tahun ajaran', async () => {
+  test('Bolos hanya dicatat sebagai informasi kehadiran tanpa mengubah skor', async () => {
     siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
     ganti(Kehadiran, 'findOne', async (opsi) => {
       assert.equal(opsi.where.siswaId, 5)
@@ -287,7 +390,7 @@ describe('guruSikapBulk', () => {
     await guruSikapBulk(
       {
         user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
+        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', tanggal: '2025-10-15' }] }
       },
       res
     )
@@ -296,97 +399,9 @@ describe('guruSikapBulk', () => {
     assert.equal(dibuat.length, 1)
     assert.equal(dibuat[0].kehadiranId, 77)
     assert.equal(dibuat[0].tahunAjaranId, 9)
-    assert.equal(dibuat[0].pengurangan, 0)
-  })
-
-  test('Bolos ditolak bila presensi alpa berasal dari tahun ajaran lain', async () => {
-    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    ganti(Kehadiran, 'findOne', async () => ({ id: 77, tahunAjaranId: 10, status: 'alpa', tanggal: '2025-10-15' }))
-    let dibuat = 0
-    ganti(Sikap, 'create', async () => {
-      dibuat++
-      return { id: 1 }
-    })
-
-    const res = buatRes()
-    await guruSikapBulk(
-      {
-        user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 400)
-    assert.match(res.body.message, /tahun ajaran aktif/)
-    assert.equal(dibuat, 0)
-  })
-
-  test('Bolos ditolak bila tahunAjaranId presensi kosong', async () => {
-    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    ganti(Kehadiran, 'findOne', async () => ({ id: 77, tahunAjaranId: null, status: 'alpa', tanggal: '2025-10-15' }))
-    let dibuat = 0
-    ganti(Sikap, 'create', async () => {
-      dibuat++
-      return { id: 1 }
-    })
-
-    const res = buatRes()
-    await guruSikapBulk(
-      {
-        user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 400)
-    assert.match(res.body.message, /tahun ajaran aktif/)
-    assert.equal(dibuat, 0)
-  })
-
-  test('tanggal kejadian di luar semester aktif ditolak', async () => {
-    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    let dibuat = 0
-    ganti(Sikap, 'create', async () => {
-      dibuat++
-      return { id: 1 }
-    })
-
-    const res = buatRes()
-    await guruSikapBulk(
-      {
-        user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Tidak mengerjakan tugas', jenis: 'sosial', tanggal: '2026-01-15' }] }
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 400)
-    assert.match(res.body.message, /luar periode/)
-    assert.equal(dibuat, 0)
-  })
-
-  test('controller menolak aspek Spiritual untuk kategori baku', async () => {
-    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    let dibuat = 0
-    ganti(Sikap, 'create', async () => {
-      dibuat++
-      return { id: 1 }
-    })
-
-    const res = buatRes()
-    await guruSikapBulk(
-      {
-        user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Berkelahi dengan teman', jenis: 'spiritual', tanggal: '2025-10-15' }] }
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 400)
-    assert.match(res.body.message, /aspek Sosial/)
-    assert.equal(dibuat, 0)
+    assert.equal(dibuat[0].variabel, null)
+    assert.equal(dibuat[0].jenisTransaksi, 'pengurangan')
+    assert.equal(dibuat[0].delta, 0)
   })
 
   test('Bolos ditolak bila tidak ada presensi alpa yang cocok', async () => {
@@ -402,7 +417,7 @@ describe('guruSikapBulk', () => {
     await guruSikapBulk(
       {
         user: wali,
-        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', jenis: 'sosial', tanggal: '2025-10-15' }] }
+        body: { daftar: [{ siswaId: 5, kategori: 'Bolos', tanggal: '2025-10-15' }] }
       },
       res
     )
@@ -411,10 +426,39 @@ describe('guruSikapBulk', () => {
     assert.match(res.body.message, /presensi alpa/)
     assert.equal(dibuat, 0)
   })
+
+  test('tanggal kejadian di luar semester aktif ditolak', async () => {
+    siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
+    let dibuat = 0
+    ganti(Sikap, 'create', async () => {
+      dibuat++
+      return { id: 1 }
+    })
+
+    const res = buatRes()
+    await guruSikapBulk(
+      {
+        user: wali,
+        body: {
+          daftar: [{
+            siswaId: 5,
+            variabel: 'Jujur',
+            kategori: 'ketidakjujuran',
+            tanggal: '2026-01-15'
+          }]
+        }
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 400)
+    assert.match(res.body.message, /luar periode/)
+    assert.equal(dibuat, 0)
+  })
 })
 
 describe('ortuSikap', () => {
-  test('orang tua hanya membaca catatan siswa yang tertaut dan periode aktif', async () => {
+  test('orang tua hanya membaca transaksi siswa tertaut dan rekap enam variabel', async () => {
     let opsiTerakhir = null
     ganti(TahunAjaran, 'findOne', async () => ganjil)
     ganti(Sikap, 'findAll', async (opsi) => {
@@ -422,10 +466,12 @@ describe('ortuSikap', () => {
       return [{
         id: 1,
         tanggal: '2025-10-15',
-        jenis: 'sosial',
-        kategori: 'Tidak mengerjakan tugas',
-        catatan: 'Tugas belum dikumpulkan',
-        pengurangan: 5
+        variabel: 'Jujur',
+        jenisTransaksi: 'pengurangan',
+        kategori: 'ketidakjujuran',
+        catatan: 'Tidak jujur saat ulangan',
+        delta: 0.5,
+        status: 'aktif'
       }]
     })
 
@@ -436,14 +482,13 @@ describe('ortuSikap', () => {
     assert.equal(opsiTerakhir.where.tahunAjaranId, 9)
     assert.equal(opsiTerakhir.where.tanggal[Op.gte], '2025-07-14')
     assert.equal(opsiTerakhir.where.tanggal[Op.lte], '2025-12-21')
-    assert.deepEqual(res.body.ringkas, { nilai: 95, jumlahCatatan: 1, tanpaCatatan: false })
-    assert.deepEqual(res.body.list, [{
-      id: 1,
-      tanggal: '2025-10-15',
-      kategori: 'Tidak mengerjakan tugas',
-      aspek: 'sosial',
-      keterangan: 'Tugas belum dikumpulkan'
-    }])
+    assert.equal(res.body.ringkas.rataRata, 3.92)
+    assert.deepEqual(res.body.ringkas.predikat, { kode: 'SB', label: 'Sangat Baik' })
+    assert.equal(res.body.ringkas.variabel.Jujur, 3.5)
+    assert.equal(res.body.list[0].variabel, 'Jujur')
+    assert.equal(res.body.list[0].jenisTransaksi, 'pengurangan')
+    assert.equal(res.body.list[0].delta, 0.5)
+    assert.equal(res.body.list[0].legacy, false)
   })
 
   test('akun orang tua tanpa siswa tertaut ditolak', async () => {
