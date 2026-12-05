@@ -40,7 +40,7 @@
               </td>
               <td>{{ item.siswa.jenisKelamin }}</td>
               <td class="font-label-md">{{ item.skor.abk ? '-' : formatSkor(item.skor.skor) }}</td>
-              <td><StatusBadge :kode="item.skor.kategori.kode" /></td>
+              <td><StatusBadge :kode="item.skor.kategori.kode" :provisional="item.skor.provisional" /></td>
               <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.skor.abk ? '-' : (item.skor.detail?.rataNilai ? '—' : 'Belum ada nilai') }}</td>
               <td>
                 <span class="material-symbols-outlined text-on-surface-variant dark:text-ice-white/60">chevron_right</span>

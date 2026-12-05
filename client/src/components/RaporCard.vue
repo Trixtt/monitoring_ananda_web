@@ -29,7 +29,10 @@
         <p class="text-on-surface-variant dark:text-ice-white/60">Wali Kelas</p>
         <p class="font-label-md text-deep-navy dark:text-ice-white">{{ rapor.siswa.kelas?.waliKelas || '-' }}</p>
         <p class="text-on-surface-variant dark:text-ice-white/60">Kondisi</p>
-        <p><StatusBadge :kode="rapor.skor.kategori.kode" /></p>
+        <div>
+          <p><StatusBadge :kode="rapor.skor.kategori.kode" :provisional="rapor.skor.provisional" /></p>
+          <p v-if="rapor.skor.provisional" class="font-body-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Hasil sementara berdasarkan data yang sudah ada.</p>
+        </div>
       </div>
     </div>
 

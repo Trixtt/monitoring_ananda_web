@@ -24,7 +24,7 @@
           />
           <p v-else class="font-headline-md text-deep-navy dark:text-ice-white leading-tight">ABK</p>
           <p v-if="s.catatan" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">{{ s.catatan }}</p>
-          <div v-if="s.badge" class="mt-2"><StatusBadge :kode="s.badge" /></div>
+          <div v-if="s.badge" class="mt-2"><StatusBadge :kode="s.badge" :provisional="s.provisional" /></div>
         </div>
       </div>
 
@@ -113,7 +113,8 @@ const statCards = computed(() => {
       count: abk ? null : Math.round(skor.skor * 1000) / 10,
       decimals: 1,
       suffix: '',
-      badge: skor.kategori.kode
+      badge: skor.kategori.kode,
+      provisional: Boolean(skor.provisional)
     },
     {
       label: 'Nilai Akademik',

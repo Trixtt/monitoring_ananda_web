@@ -51,7 +51,7 @@
                   </span>
                 </td>
                 <td>{{ item.hasil.abk ? '-' : formatSkor(item.hasil.skor) }}</td>
-                <td><StatusBadge :kode="item.hasil.kategori.kode" /></td>
+                <td><StatusBadge :kode="item.hasil.kategori.kode" :provisional="item.hasil.provisional" /></td>
                 <td>
                   <span class="material-symbols-outlined text-on-surface-variant dark:text-ice-white/50">chevron_right</span>
                 </td>

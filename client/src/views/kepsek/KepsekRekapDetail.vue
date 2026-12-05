@@ -62,7 +62,7 @@
                   <span v-if="item.skor.detail?.predikatSikap" class="badge">{{ item.skor.detail.predikatSikap.kode }}</span>
                   <span v-else>-</span>
                 </td>
-                <td><StatusBadge :kode="item.skor.kategori.kode" /></td>
+                <td><StatusBadge :kode="item.skor.kategori.kode" :provisional="item.skor.provisional" /></td>
                 <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.mapelTerlemah || '-' }}</td>
                 <td>
                   <div class="flex items-center justify-end gap-1">

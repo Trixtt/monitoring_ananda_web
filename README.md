@@ -224,10 +224,10 @@ Modul sikap memakai rubrik **enam variabel** dengan skala **1,00–4,00**. Guru 
 
 **Konfigurasi angka (belum disahkan)**
 
-- Semua kategori pada `server/src/config/sikap.js` memiliki `delta: null` sampai sekolah/kepala sekolah menetapkan besaran resmi.
-- Selama `delta` belum diisi, transaksi yang mengubah skor ditolak dengan status **422 “Belum dikonfigurasi”**.
-- Jangan mengarang atau mengonversi angka lama 5/10/20 ke skala 1–4.
-- **Batasan saat ini:** konfigurasi masih berupa file server. Pengaturan kategori/delta persisten lewat aplikasi beserta audit trail (brief 7.4) belum diimplementasikan, sehingga perubahan angka masih memerlukan edit file dan deploy ulang.
+- Besaran `delta` kategori diatur di `server/src/config/sikap.js` (nilai operasional sementara berbasis tingkat keparahan: ringan 0,25, sedang 0,50, berat 1,00; pemulihan 0,25).
+- Kategori yang belum disetel khusus memakai `DELTA_BAWAAN_SIKAP` agar pencatatan tetap berjalan; transaksi menyimpan `delta` sebagai snapshot.
+- Nilai lama 5/10/20 (skala 100) **tidak dipakai** dan **tidak dikonversi otomatis**.
+- **Batasan saat ini:** angka ini belum tentu keputusan resmi sekolah/kepala sekolah dan dapat diubah. Konfigurasi masih berupa file server; pengaturan persisten lewat aplikasi beserta audit trail (brief 7.4) belum diimplementasikan.
 
 **Struktur tabel `sikap`**
 
@@ -411,7 +411,7 @@ Keputusan final kebijakan Tahap 1 dirangkum di [`docs/keputusan-tahap-1.txt`](do
 - Tidak ada integrasi langsung ke E-Rapor Kemendikdasmen (input nilai manual).
 - Belum ada kalender hari sekolah eksplisit; denominator kehadiran memakai tanggal yang tercatat pada semester aktif dan validasi cakupan per siswa.
 - Tanpa transaksi sikap di semester aktif, setiap variabel masih bernilai awal `4,00` (rata-rata `4,00`/SB). Ini konsekuensi rancangan awal, bukan penilaian menyeluruh; jumlah catatan ditampilkan sebagai informasi.
-- Besaran pengurangan/pemulihan per kategori masih `null` (**belum dikonfigurasi**) dan menunggu pengesahan sekolah. Selama belum diisi, transaksi skor ditolak (lihat `server/src/config/sikap.js`).
+- Besaran pengurangan/pemulihan per kategori sudah diisi sebagai **nilai operasional sementara** (ringan 0,25 / sedang 0,50 / berat 1,00; pemulihan 0,25) agar pencatatan langsung berjalan. Angka ini belum tentu keputusan resmi sekolah dan dapat diubah di `server/src/config/sikap.js`.
 - Notifikasi WhatsApp memakai **Fonnte** (bukan WhatsApp Business API resmi).
 - Data kesehatan & ekstrakurikuler tidak dicakup.
 

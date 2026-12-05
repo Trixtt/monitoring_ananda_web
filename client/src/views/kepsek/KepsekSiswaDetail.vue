@@ -11,7 +11,7 @@
           <p class="page-subtitle">Kelas {{ siswa.kelas?.nama }} &middot; NISN {{ siswa.nisn }}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <StatusBadge v-if="skor" :kode="skor.kategori.kode" />
+          <StatusBadge v-if="skor" :kode="skor.kategori.kode" :provisional="skor.provisional" />
           <router-link :to="`/kepsek/rapor/${route.params.id}`" class="btn-secondary !px-3 !py-2">
             <span class="material-symbols-outlined text-[18px]">description</span>
             Rapor

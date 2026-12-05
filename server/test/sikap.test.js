@@ -5,11 +5,14 @@ import {
   VARIABEL_SIKAP,
   KATEGORI_SIKAP_PER_VARIABEL,
   KATEGORI_PEMULIHAN_PER_VARIABEL,
+  DELTA_BAWAAN_SIKAP,
   NILAI_AWAL_SIKAP,
   predikatSikap,
   normalisasiSikapRataRata,
   hitungRekapSikap,
-  cariAturanKategori
+  cariAturanKategori,
+  deltaDariAturan,
+  sumberDeltaAturan
 } from '../src/config/sikap.js'
 import { sikapBulkSchema, sikapVoidSchema } from '../src/validators/index.js'
 import { bisaAksesSiswa } from '../src/services/aksesKelas.js'
@@ -68,15 +71,25 @@ describe('konfigurasi rubrik sikap', () => {
     assert.equal(NILAI_AWAL_SIKAP, 4)
   })
 
-  test('semua besaran pengurangan/pemulihan belum dikonfigurasi', () => {
+  test('semua besaran pengurangan/pemulihan terisi positif', () => {
     for (const variabel of VARIABEL_SIKAP) {
       const daftar = KATEGORI_SIKAP_PER_VARIABEL[variabel]
       const pemulihan = KATEGORI_PEMULIHAN_PER_VARIABEL[variabel]
       assert.ok(Array.isArray(daftar) && daftar.length > 0, variabel)
       assert.ok(Array.isArray(pemulihan) && pemulihan.length > 0, variabel)
-      assert.ok(daftar.every((item) => item.delta === null), variabel)
-      assert.ok(pemulihan.every((item) => item.delta === null), variabel)
+      assert.ok(daftar.every((item) => Number.isFinite(item.delta) && item.delta > 0), variabel)
+      assert.ok(pemulihan.every((item) => Number.isFinite(item.delta) && item.delta > 0), variabel)
     }
+  })
+
+  test('kategori tanpa besaran memakai nilai cadangan dan ditandai', () => {
+    assert.equal(deltaDariAturan({ delta: null }), DELTA_BAWAAN_SIKAP.pengurangan)
+    assert.equal(
+      deltaDariAturan({ delta: null }, 'pemulihan'),
+      DELTA_BAWAAN_SIKAP.pemulihan
+    )
+    assert.equal(sumberDeltaAturan({ delta: null }), 'bawaan')
+    assert.equal(sumberDeltaAturan({ delta: 0.5 }), 'konfigurasi')
   })
 
   test('pencarian aturan berdasarkan kode/label dan jenis transaksi', () => {
@@ -162,10 +175,11 @@ describe('validasiItemSikap', () => {
     assert.equal(hasil.status, 400)
   })
 
-  test('menolak transaksi skor karena besaran belum dikonfigurasi', () => {
+  test('menerima transaksi skor dengan besaran terkonfigurasi', () => {
     const hasil = validasiItemSikap({ variabel: 'Jujur', kategori: 'ketidakjujuran' })
-    assert.equal(hasil.status, 422)
-    assert.equal(hasil.belumDikonfigurasi, true)
+    assert.equal(hasil.status, 200)
+    assert.equal(hasil.delta, 0.5)
+    assert.equal(hasil.sumberDelta, 'konfigurasi')
   })
 
   test('Bolos tidak mengubah skor dan bukan pemulihan', () => {
@@ -310,12 +324,13 @@ describe('akses wali kelas', () => {
 })
 
 describe('guruSikapBulk', () => {
-  test('menolak transaksi skor selama besaran belum dikonfigurasi', async () => {
+  test('menyimpan transaksi skor dengan besaran terkonfigurasi', async () => {
     siapkanTahunDanAkses([{ id: 5, kelasId: 2, nama: 'Siswa Uji' }])
-    let dibuat = 0
-    ganti(Sikap, 'create', async () => {
-      dibuat++
-      return { id: 1 }
+    ganti(Sikap, 'findOne', async () => null)
+    const dibuat = []
+    ganti(Sikap, 'create', async (data) => {
+      dibuat.push({ ...data, id: 1 })
+      return dibuat[0]
     })
 
     const res = buatRes()
@@ -335,10 +350,12 @@ describe('guruSikapBulk', () => {
       res
     )
 
-    assert.equal(res.statusCode, 422)
-    assert.equal(res.body.belumDikonfigurasi, true)
-    assert.match(res.body.message, /belum dikonfigurasi/i)
-    assert.equal(dibuat, 0)
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body.tersimpan, 1)
+    assert.equal(dibuat.length, 1)
+    assert.equal(dibuat[0].variabel, 'Jujur')
+    assert.equal(dibuat[0].jenisTransaksi, 'pengurangan')
+    assert.equal(dibuat[0].delta, 0.5)
   })
 
   test('menolak kategori yang tidak terdaftar pada variabel', async () => {

@@ -4,8 +4,10 @@ import {
   VARIABEL_SIKAP,
   KATEGORI_SIKAP_PER_VARIABEL,
   KATEGORI_PEMULIHAN_PER_VARIABEL,
+  DELTA_BAWAAN_SIKAP,
   cariAturanKategori,
   deltaDariAturan,
+  sumberDeltaAturan,
   isKategoriLainnya,
   hitungRekapSikap,
   formatSkorSikap
@@ -42,11 +44,25 @@ export function transaksiSikapPublic(row) {
   }
 }
 
+function kategoriEfektif(sumber, jenisTransaksi) {
+  return Object.fromEntries(
+    Object.entries(sumber).map(([variabel, daftar]) => [
+      variabel,
+      daftar.map((item) => ({
+        ...item,
+        delta: deltaDariAturan(item, jenisTransaksi),
+        sumberDelta: sumberDeltaAturan(item, jenisTransaksi)
+      }))
+    ])
+  )
+}
+
 export function konfigurasiSikap() {
   return {
     variabel: VARIABEL_SIKAP,
-    pengurangan: KATEGORI_SIKAP_PER_VARIABEL,
-    pemulihan: KATEGORI_PEMULIHAN_PER_VARIABEL
+    pengurangan: kategoriEfektif(KATEGORI_SIKAP_PER_VARIABEL, 'pengurangan'),
+    pemulihan: kategoriEfektif(KATEGORI_PEMULIHAN_PER_VARIABEL, 'pemulihan'),
+    deltaBawaan: DELTA_BAWAAN_SIKAP
   }
 }
 
@@ -112,7 +128,7 @@ export function validasiItemSikap(item) {
     return { status: 400, message: 'Pemulihan wajib mengacu pada catatan kejadian sebelumnya.' }
   }
 
-  const delta = deltaDariAturan(aturan)
+  const delta = deltaDariAturan(aturan, jenisTransaksi)
   if (delta == null) {
     return {
       status: 422,
@@ -122,7 +138,14 @@ export function validasiItemSikap(item) {
     }
   }
 
-  return { status: 200, jenisTransaksi, aturan, delta, bolos: false }
+  return {
+    status: 200,
+    jenisTransaksi,
+    aturan,
+    delta,
+    sumberDelta: sumberDeltaAturan(aturan, jenisTransaksi),
+    bolos: false
+  }
 }
 
 export async function cariKejadianAsal({ refSikapId, siswaId, tahunAjaranId, transaction = null }) {

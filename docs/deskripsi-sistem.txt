@@ -350,8 +350,8 @@ disampaikan secara jujur pada pembahasan.
       Peduli, Kerja Sama; null pada baris legacy dan catatan Bolos.
     - jenisTransaksi: pengurangan atau pemulihan; null pada baris legacy.
     - kategori: nama kejadian/perkembangan sesuai konfigurasi variabel.
-    - delta: DECIMAL(4,2) hasil pengurangan/pemulihan yang disahkan sekolah;
-      null bila aturan belum dikonfigurasi.
+    - delta: DECIMAL(4,2) snapshot besaran pengurangan/pemulihan saat transaksi disimpan;
+      null hanya untuk baris khusus/legacy (mis. Bolos = 0 tersimpan eksplisit, bukan NULL).
     - refSikapId: relasi ke transaksi pengurangan yang dipulihkan; null untuk
       transaksi pengurangan.
     - status: aktif atau void; void menyimpan alasanVoid, voidBy, dan voidAt.
@@ -531,9 +531,9 @@ disampaikan secara jujur pada pembahasan.
        dan variabel kosong; kategori ini wajib memiliki baris presensi alpa yang
        cocok. Dampaknya hanya pada kriteria Kehadiran.
     7. Server menyimpan delta dari konfigurasi sebagai snapshot, mencatat guruId,
-       dan menolak duplikat. Bila aturan delta belum disahkan (null), transaksi
-       yang mengubah skor ditolak dengan pesan "Belum dikonfigurasi".
-    8. Rekap per variabel: nilai = clamp(4,00 - totalPengurangan +
+    7. Server menyimpan delta dari konfigurasi sebagai snapshot, mencatat guruId,
+       dan menolak duplikat. Kategori tanpa besaran khusus memakai nilai bawaan
+       operasional sehingga pencatatan tetap berjalan.
        totalPemulihan, 1,00, 4,00); rata-rata adalah rata-rata enam variabel;
        predikat SB/B/C/K dan normalisasi R_S = (rata-rata - 1) / 3.
     Catatan: notifikasi dalam aplikasi dikirim kepada orang tua setiap kali
@@ -1391,8 +1391,9 @@ US-038
        otomatis mem-void pemulihan terkait.
     5. Kategori Bolos ditolak bila tidak ada presensi alpa yang cocok; dampaknya
        hanya pada kehadiran.
-    6. Bila delta belum disahkan (null), transaksi yang mengubah skor ditolak
-       dengan pesan "Belum dikonfigurasi".
+    6. Besaran delta menggunakan nilai operasional sementara per kategori (dapat
+       diubah di server/src/config/sikap.js); kategori tanpa setelan khusus
+       memakai nilai bawaan agar pencatatan tetap berjalan.
     7. Tanpa transaksi, setiap variabel tetap 4,00 sehingga R_S = 1 sebagai
        konsekuensi nilai awal semester, bukan predikat "Sangat Baik".
 
@@ -2148,9 +2149,9 @@ US-061
     34. Rulebase mapel (kkmMapel 70, ambangUnggul 85, skala 0-100) dapat
         diatur Admin; hasilnya masuk rekomendasi.daftar tanpa kartu UI baru.
     35. Besaran delta pengurangan/pemulihan per kategori adalah konfigurasi
-        pada server/src/config/sikap.js dan masih null sampai disahkan kepala
-        sekolah. Selama null, transaksi yang mengubah skor ditolak dengan
-        pesan "Belum dikonfigurasi". Perubahan konfigurasi tidak mengubah
+        operasional sementara pada server/src/config/sikap.js (dapat diubah/
+        disahkan kepala sekolah). Kategori tanpa setelan khusus memakai nilai
+        bawaan. Perubahan konfigurasi tidak mengubah
         snapshot transaksi yang sudah tersimpan.
     36. Migrasi 20261128000000-catatan-kejadian-sikap.cjs hanya membersihkan
         baris demo pada tabel sikap; tabel lain tidak diubah. Backup wajib
@@ -2209,3 +2210,4 @@ US-061
 ================================================================================
 AKHIR DOKUMEN
 ================================================================================
+

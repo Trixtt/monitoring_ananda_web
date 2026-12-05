@@ -45,8 +45,13 @@
               <option v-for="item in daftarKategori" :key="item.kode" :value="item.kode">{{ item.label }}</option>
             </select>
             <p v-if="kategoriTerpilih" class="font-label-sm mt-1" :class="deltaTerpilih == null ? 'text-status-perhatian' : 'text-on-surface-variant dark:text-ice-white/60'">
-              <template v-if="deltaTerpilih == null">Belum dikonfigurasi oleh sekolah. Catatan tidak dapat disimpan.</template>
-              <template v-else>Besaran {{ jenisTransaksi }}: {{ Number(deltaTerpilih).toFixed(2) }} poin.</template>
+              <template v-if="deltaTerpilih == null">Besaran belum tersedia. Catatan tidak dapat disimpan.</template>
+              <template v-else>
+                Besaran {{ jenisTransaksi }}: {{ Number(deltaTerpilih).toFixed(2) }} poin.
+                <span v-if="kategoriTerpilih.sumberDelta === 'bawaan'" class="text-status-perhatian">
+                  (nilai sementara, kategori belum disetel khusus)
+                </span>
+              </template>
             </p>
           </div>
           <div>
@@ -101,7 +106,7 @@
           <div>
             <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Ringkasan Sikap</h2>
             <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
-              {{ rekap?.jumlahCatatan ?? 0 }} transaksi aktif pada semester ini.
+              {{ rekap?.jumlahCatatan ?? 0 }} catatan aktif pada semester ini.
             </p>
           </div>
           <div class="text-right">
@@ -160,7 +165,7 @@
           </table>
         </div>
         <p v-else class="font-body-md text-on-surface-variant dark:text-ice-white/60">
-          Belum ada transaksi sikap pada semester ini.
+          Belum ada catatan sikap pada semester ini.
         </p>
       </div>
     </template>

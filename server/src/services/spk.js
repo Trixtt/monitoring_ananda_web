@@ -120,6 +120,8 @@ export function hasilAbk(siswaId = null) {
     siswaId,
     abk: true,
     lengkap: false,
+    provisional: false,
+    kekuranganData: [],
     skor: null,
     skorAkademik: null,
     skorKehadiran: null,
@@ -130,10 +132,16 @@ export function hasilAbk(siswaId = null) {
 }
 
 function hasilBelumLengkap(siswaId, kelengkapan, detail = {}, setting = {}) {
+  const kekuranganData = [
+    ...(!kelengkapan?.akademik ? ['akademik'] : []),
+    ...(!kelengkapan?.kehadiran ? ['kehadiran'] : [])
+  ]
   return {
     siswaId,
     abk: false,
     lengkap: false,
+    provisional: false,
+    kekuranganData,
     skor: null,
     skorAkademik: null,
     skorKehadiran: null,
@@ -194,9 +202,14 @@ export function hitungSkorData(
   const skorSikap = normalizeSikap(nilaiSikap)
   const sikapTanpaCatatan = rekapSikap.jumlahCatatan === 0
 
+  const adaAkademik = perMapel.length > 0
+  const adaKehadiran = totalHariTercatat > 0
+  const kehadiranLengkap =
+    Number(totalHariSekolah) > 0 && totalHariTercatat >= Number(totalHariSekolah)
+
   const kelengkapan = {
-    akademik: perMapel.length > 0,
-    kehadiran: Number(totalHariSekolah) > 0 && totalHariTercatat >= Number(totalHariSekolah),
+    akademik: adaAkademik,
+    kehadiran: kehadiranLengkap,
     sikap: true
   }
   const detail = {
@@ -216,22 +229,44 @@ export function hitungSkorData(
     sikapTanpaCatatan
   }
 
-  if (!kelengkapan.akademik || !kelengkapan.kehadiran) {
+  // Klasifikasi provisional: tampilkan kondisi berdasarkan data yang sudah ada
+  // agar orang tua/guru tidak harus menunggu semester selesai atau semua data
+  // lengkap. Jika benar-benar belum ada nilai dan kehadiran, tetap "Data Belum
+  // Lengkap" agar default sikap 4,00 tidak memunculkan status "Aman" palsu.
+  const bisaKlasifikasi = adaAkademik || adaKehadiran
+  if (!bisaKlasifikasi) {
     return hasilBelumLengkap(null, kelengkapan, detail, setting)
   }
 
   const wA = Number(setting.bobotAkademik ?? BOBOT_SAW.bobotAkademik)
   const wK = Number(setting.bobotKehadiran ?? BOBOT_SAW.bobotKehadiran)
   const wS = Number(setting.bobotSikap ?? BOBOT_SAW.bobotSikap)
-  const skor = skorAkademik * wA + skorKehadiran * wK + skorSikap * wS
+
+  // Bobot komponen yang belum ada dinormalisasi proporsional agar skor tidak
+  // jatuh hanya karena data belum diisi.
+  const komponen = []
+  if (adaAkademik && skorAkademik != null) komponen.push({ skor: skorAkademik, bobot: wA, nama: 'akademik' })
+  if (adaKehadiran && skorKehadiran != null) komponen.push({ skor: skorKehadiran, bobot: wK, nama: 'kehadiran' })
+  komponen.push({ skor: skorSikap, bobot: wS, nama: 'sikap' })
+
+  const totalBobot = komponen.reduce((a, k) => a + k.bobot, 0) || 1
+  const skor = komponen.reduce((a, k) => a + k.skor * (k.bobot / totalBobot), 0)
+  const lengkap = adaAkademik && kehadiranLengkap
+  const provisional = !lengkap
+  const kekuranganData = [
+    ...(!adaAkademik ? ['akademik'] : []),
+    ...(!kehadiranLengkap ? ['kehadiran'] : [])
+  ]
 
   return {
     siswaId: null,
     abk: false,
-    lengkap: true,
+    lengkap,
+    provisional,
+    kekuranganData,
     skor: Number(skor.toFixed(4)),
-    skorAkademik: Number(skorAkademik.toFixed(4)),
-    skorKehadiran: Number(skorKehadiran.toFixed(4)),
+    skorAkademik: skorAkademik == null ? null : Number(skorAkademik.toFixed(4)),
+    skorKehadiran: skorKehadiran == null ? null : Number(skorKehadiran.toFixed(4)),
     skorSikap: Number(skorSikap.toFixed(4)),
     kategori: kategoriDariSkor(skor, setting),
     kelengkapan,
@@ -325,7 +360,7 @@ export function rekomendasiUntuk(hasil, mapelTerlemah = null) {
     }
   }
 
-  if (hasil?.lengkap === false || hasil?.skor == null || hasil?.kategori?.kode === 'data_belum_lengkap') {
+  if (hasil?.skor == null || hasil?.kategori?.kode === 'data_belum_lengkap') {
     return {
       tipe: 'data_belum_lengkap',
       pesan: 'Lengkapi data nilai dan kehadiran pada semester aktif sebelum hasil SAW ditampilkan.',
@@ -389,11 +424,7 @@ export function rekomendasiUntuk(hasil, mapelTerlemah = null) {
   }
 
   if (!daftar.length) {
-    return {
-      tipe: 'baik',
-      pesan: 'Perkembangan siswa dalam kondisi baik, pertahankan',
-      daftar: ['Perkembangan siswa dalam kondisi baik, pertahankan']
-    }
+    daftar.push('Perkembangan siswa dalam kondisi baik, pertahankan')
   }
 
   const jumlahRendah = [akademikRendah, kehadiranRendah, sikapRendah].filter(Boolean).length
@@ -405,8 +436,20 @@ export function rekomendasiUntuk(hasil, mapelTerlemah = null) {
         ? 'kehadiran'
         : sikapRendah
           ? 'sikap'
-          : 'mapel'
-  return { tipe, pesan: daftar[0], daftar }
+          : daftar[0] === 'Perkembangan siswa dalam kondisi baik, pertahankan'
+            ? 'baik'
+            : 'mapel'
+  const pesanUtama = daftar[0]
+
+  if (hasil?.provisional) {
+    const kurang = Array.isArray(hasil.kekuranganData) ? hasil.kekuranganData : []
+    const labelKurang = kurang.length
+      ? `Data belum lengkap (${kurang.join(', ')}). `
+      : 'Data masih sementara. '
+    daftar.push(`${labelKurang}Hasil ini berdasarkan data yang sudah ada dan dapat berubah saat data lain dilengkapi.`)
+  }
+
+  return { tipe, pesan: pesanUtama, daftar, provisional: Boolean(hasil?.provisional) }
 }
 
 export async function rekapKelas(kelasId, tahunAjaranId, rentang = null) {

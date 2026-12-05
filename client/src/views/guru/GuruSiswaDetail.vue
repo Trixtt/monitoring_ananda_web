@@ -13,7 +13,7 @@
           </p>
         </div>
         <div class="flex gap-2">
-          <StatusBadge v-if="skor" :kode="skor.kategori.kode" />
+          <StatusBadge v-if="skor" :kode="skor.kategori.kode" :provisional="skor.provisional" />
           <button class="btn-secondary" @click="openAbk = true">
             <span class="material-symbols-outlined text-[18px]">accessibility_new</span>
             {{ siswa.statusABK ? 'Ubah Status ABK' : 'Tandai ABK' }}
@@ -36,8 +36,9 @@
             <div>
               <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Skor Akhir</p>
               <p class="font-headline-lg text-deep-navy dark:text-ice-white">{{ formatSkor(skor.skor) }}</p>
+              <p v-if="skor.provisional" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Berdasarkan data sementara.</p>
             </div>
-            <StatusBadge :kode="skor.kategori.kode" />
+            <StatusBadge :kode="skor.kategori.kode" :provisional="skor.provisional" />
           </div>
           <div class="space-y-4">
             <div v-for="b in breakdown" :key="b.label">
@@ -121,7 +122,7 @@
       <div class="card overflow-hidden">
         <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Sikap (Rubrik Enam Variabel)</h2>
+            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Sikap</h2>
             <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
               {{ skor?.detail?.jumlahCatatanSikap ?? sikap.length }} transaksi aktif pada periode ini.
             </p>
@@ -174,7 +175,7 @@
               </tr>
               <tr v-if="!sikap.length">
                 <td colspan="7" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">
-                  Belum ada transaksi sikap pada periode ini.
+                  Belum ada catatan sikap pada periode ini.
                 </td>
               </tr>
             </tbody>

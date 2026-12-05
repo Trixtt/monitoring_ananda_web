@@ -128,10 +128,11 @@ describe('hitungSkorData - kelengkapan', () => {
   test('data kosong menjadi data belum lengkap, bukan berisiko', () => {
     const h = hitungSkorData({}, setting)
     assert.equal(h.lengkap, false)
+    assert.equal(h.provisional, false)
     assert.equal(h.skor, null)
     assert.equal(h.kategori.kode, 'data_belum_lengkap')
-    // Tanpa catatan sikap berarti rata-rata tetap 4,00, sehingga yang
-    // menggagalkan kelengkapan hanya nilai dan kehadiran.
+    // Tanpa nilai/kehadiran sama sekali tidak boleh jadi "Aman" hanya karena
+    // sikap default 4,00.
     assert.deepEqual(h.kelengkapan, { akademik: false, kehadiran: false, sikap: true })
     assert.equal(h.detail.nilaiSikap, 4)
     assert.equal(h.detail.totalPenguranganSikap, 0)
@@ -142,6 +143,7 @@ describe('hitungSkorData - kelengkapan', () => {
   test('tanpa catatan sikap tetap lengkap dengan nilai awal rata-rata 4,00', () => {
     const h = hitungSkorData(lengkap, setting)
     assert.equal(h.lengkap, true)
+    assert.equal(h.provisional, false)
     assert.equal(h.kategori.kode, 'aman')
     assert.equal(h.kelengkapan.sikap, true)
     assert.equal(h.skorSikap, 1)
@@ -152,18 +154,35 @@ describe('hitungSkorData - kelengkapan', () => {
     assert.equal(h.detail.sikapTanpaCatatan, true)
   })
 
-  test('cakupan kehadiran kurang dari hari sekolah menjadi data belum lengkap', () => {
+  test('cakupan kehadiran kurang dari hari sekolah tetap diklasifikasikan sebagai provisional', () => {
     const h = hitungSkorData({ ...lengkap, totalHariSekolah: 4 }, setting)
     assert.equal(h.lengkap, false)
-    assert.equal(h.kategori.kode, 'data_belum_lengkap')
+    assert.equal(h.provisional, true)
+    assert.equal(h.kategori.kode, 'aman')
     assert.equal(h.kelengkapan.kehadiran, false)
+    assert.deepEqual(h.kekuranganData, ['kehadiran'])
+    assert.equal(typeof h.skor, 'number')
   })
 
-  test('tanpa nilai akademik menjadi data belum lengkap', () => {
+  test('tanpa nilai akademik tetap diklasifikasikan provisional bila kehadiran ada', () => {
     const h = hitungSkorData({ ...lengkap, nilaiRows: [] }, setting)
     assert.equal(h.lengkap, false)
-    assert.equal(h.kategori.kode, 'data_belum_lengkap')
+    assert.equal(h.provisional, true)
+    assert.equal(h.kategori.kode, 'aman')
     assert.equal(h.kelengkapan.akademik, false)
+    assert.deepEqual(h.kekuranganData, ['akademik'])
+    assert.equal(h.skorAkademik, null)
+    assert.equal(typeof h.skorKehadiran, 'number')
+  })
+
+  test('hanya nilai akademik saja tetap diklasifikasikan provisional', () => {
+    const h = hitungSkorData({ nilaiRows: lengkap.nilaiRows, hadirStatus: [], totalHariSekolah: 0 }, setting)
+    assert.equal(h.lengkap, false)
+    assert.equal(h.provisional, true)
+    assert.equal(h.kategori.kode, 'aman')
+    assert.deepEqual(h.kekuranganData, ['kehadiran'])
+    assert.equal(h.skorKehadiran, null)
+    assert.equal(typeof h.skor, 'number')
   })
 })
 

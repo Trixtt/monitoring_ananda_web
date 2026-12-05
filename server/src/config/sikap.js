@@ -1,13 +1,14 @@
 /**
  * Konfigurasi terpusat modul Sikap (rubrik 6 variabel, skala 1.00-4.00).
  *
- * PENTING (brief 2026-12-03):
- * - Jangan mengarang angka pengurangan/pemulihan. Angka kebijakan harus diisi
- *   oleh sekolah/kepala sekolah.
- * - Selama aturan belum dikonfigurasi, transaksi yang mengubah skor harus
- *   ditolak dengan status "Belum dikonfigurasi".
- * - Nilai awal 4.00 per variabel per semester adalah rancangan awal yang perlu
- *   konfirmasi sekolah; dibuat sebagai konstanta konfigurasi agar mudah diubah.
+ * PENTING:
+ * - Besaran di bawah adalah nilai operasional sementara berbasis tingkat
+ *   keparahan (ringan/sedang/berat), bukan angka resmi nasional. Sekolah dapat
+ *   mengubahnya kapan saja.
+ * - Kategori yang belum disetel khusus memakai DELTA_BAWAAN_SIKAP agar
+ *   pencatatan tetap berjalan; transaksi menyimpan delta sebagai snapshot.
+ * - Nilai awal 4.00 per variabel per semester adalah konstanta konfigurasi
+ *   yang mudah diubah.
  */
 
 export const VARIABEL_SIKAP = Object.freeze([
@@ -25,46 +26,57 @@ export const NILAI_MAX_SIKAP = 4
 
 export const JENIS_TRANSAKSI_SIKAP = Object.freeze(['pengurangan', 'pemulihan'])
 
-// Contoh pemetaan awal untuk dibahas (BUKAN keputusan final sekolah).
-// `delta` null = belum dikonfigurasi.
+/**
+ * Nilai cadangan operasional bila suatu kategori belum disetel khusus.
+ * Dipakai agar pencatatan tetap berjalan tanpa menunggu seluruh kategori
+ * lengkap. Nilai ini bukan angka resmi sekolah dan dapat diubah kapan saja.
+ */
+export const DELTA_BAWAAN_SIKAP = Object.freeze({
+  pengurangan: 0.25,
+  pemulihan: 0.25
+})
+
+// Skema besaran berbasis tingkat keparahan: ringan 0,25 (¼ level),
+// sedang 0,50 (½ level), berat 1,00 (1 level penuh dari skala 1,00-4,00).
+// Nilai ini adalah operasional sementara sampai disahkan sekolah.
 export const KATEGORI_SIKAP_PER_VARIABEL = Object.freeze({
   Jujur: Object.freeze([
-    { kode: 'ketidakjujuran', label: 'Ketidakjujuran/berbohong', delta: null },
-    { kode: 'menyontek', label: 'Menyontek', delta: null },
-    { kode: 'lainnya_jujur', label: 'Lainnya (Jujur)', delta: null }
+    { kode: 'ketidakjujuran', label: 'Ketidakjujuran/berbohong', delta: 0.5 },
+    { kode: 'menyontek', label: 'Menyontek', delta: 0.5 },
+    { kode: 'lainnya_jujur', label: 'Lainnya (Jujur)', delta: 0.25 }
   ]),
   Disiplin: Object.freeze([
-    { kode: 'terlambat', label: 'Terlambat', delta: null },
-    { kode: 'tidak_mematuhi_tata_tertib', label: 'Tidak mematuhi tata tertib', delta: null },
-    { kode: 'lainnya_disiplin', label: 'Lainnya (Disiplin)', delta: null }
+    { kode: 'terlambat', label: 'Terlambat', delta: 0.25 },
+    { kode: 'tidak_mematuhi_tata_tertib', label: 'Tidak mematuhi tata tertib', delta: 0.5 },
+    { kode: 'lainnya_disiplin', label: 'Lainnya (Disiplin)', delta: 0.25 }
   ]),
   'Tanggung Jawab': Object.freeze([
-    { kode: 'tidak_mengerjakan_tugas', label: 'Tidak mengerjakan tugas', delta: null },
-    { kode: 'tidak_menyelesaikan_kewajiban', label: 'Tidak menyelesaikan kewajiban', delta: null },
-    { kode: 'lainnya_tanggung_jawab', label: 'Lainnya (Tanggung Jawab)', delta: null }
+    { kode: 'tidak_mengerjakan_tugas', label: 'Tidak mengerjakan tugas', delta: 0.25 },
+    { kode: 'tidak_menyelesaikan_kewajiban', label: 'Tidak menyelesaikan kewajiban', delta: 0.5 },
+    { kode: 'lainnya_tanggung_jawab', label: 'Lainnya (Tanggung Jawab)', delta: 0.25 }
   ]),
   Santun: Object.freeze([
-    { kode: 'berbicara_kasar', label: 'Berbicara kasar', delta: null },
-    { kode: 'tidak_sopan', label: 'Tidak sopan kepada guru/teman', delta: null },
-    { kode: 'lainnya_santun', label: 'Lainnya (Santun)', delta: null }
+    { kode: 'berbicara_kasar', label: 'Berbicara kasar', delta: 0.5 },
+    { kode: 'tidak_sopan', label: 'Tidak sopan kepada guru/teman', delta: 0.5 },
+    { kode: 'lainnya_santun', label: 'Lainnya (Santun)', delta: 0.25 }
   ]),
   Peduli: Object.freeze([
-    { kode: 'perundungan', label: 'Perundungan/menyakiti teman', delta: null },
-    { kode: 'mengganggu_teman', label: 'Mengganggu teman/tidak peduli', delta: null },
-    { kode: 'lainnya_peduli', label: 'Lainnya (Peduli)', delta: null }
+    { kode: 'perundungan', label: 'Perundungan/menyakiti teman', delta: 1 },
+    { kode: 'mengganggu_teman', label: 'Mengganggu teman/tidak peduli', delta: 0.5 },
+    { kode: 'lainnya_peduli', label: 'Lainnya (Peduli)', delta: 0.25 }
   ]),
   'Kerja Sama': Object.freeze([
-    { kode: 'tidak_mau_bekerja_sama', label: 'Tidak mau bekerja sama', delta: null },
-    { kode: 'menghambat_kelompok', label: 'Menghambat kerja kelompok', delta: null },
-    { kode: 'lainnya_kerja_sama', label: 'Lainnya (Kerja Sama)', delta: null }
+    { kode: 'tidak_mau_bekerja_sama', label: 'Tidak mau bekerja sama', delta: 0.5 },
+    { kode: 'menghambat_kelompok', label: 'Menghambat kerja kelompok', delta: 0.5 },
+    { kode: 'lainnya_kerja_sama', label: 'Lainnya (Kerja Sama)', delta: 0.25 }
   ])
 })
 
-// Pemulihan juga harus dikonfigurasi; tidak ada default angka.
+// Pemulihan memakai besaran konservatif; dibatasi sisa pengurangan terkait.
 export const KATEGORI_PEMULIHAN_PER_VARIABEL = Object.freeze(
   Object.fromEntries(VARIABEL_SIKAP.map((v) => [v, Object.freeze([
-    { kode: 'perbaikan_perilaku', label: 'Menunjukkan perbaikan perilaku', delta: null },
-    { kode: 'lainnya_pemulihan', label: 'Lainnya (Pemulihan)', delta: null }
+    { kode: 'perbaikan_perilaku', label: 'Menunjukkan perbaikan perilaku', delta: 0.25 },
+    { kode: 'lainnya_pemulihan', label: 'Lainnya (Pemulihan)', delta: 0.25 }
   ])]))
 )
 
@@ -82,9 +94,23 @@ export function cariAturanKategori({ variabel, kategori, jenisTransaksi = 'pengu
   return daftar.find((item) => item.kode === kategori || item.label === kategori) || null
 }
 
-export function deltaDariAturan(aturan) {
-  const nilai = Number(aturan?.delta)
-  return Number.isFinite(nilai) && nilai > 0 ? nilai : null
+export function sumberDeltaAturan(aturan, jenisTransaksi = 'pengurangan') {
+  if (!aturan) return null
+  const nilai = Number(aturan.delta)
+  if (Number.isFinite(nilai) && nilai > 0) return 'konfigurasi'
+  return Number(DELTA_BAWAAN_SIKAP[jenisTransaksi] ?? DELTA_BAWAAN_SIKAP.pengurangan) > 0
+    ? 'bawaan'
+    : null
+}
+
+export function deltaDariAturan(aturan, jenisTransaksi = 'pengurangan') {
+  if (!aturan) return null
+  const nilai = Number(aturan.delta)
+  if (Number.isFinite(nilai) && nilai > 0) return nilai
+  const cadangan = Number(
+    DELTA_BAWAAN_SIKAP[jenisTransaksi] ?? DELTA_BAWAAN_SIKAP.pengurangan
+  )
+  return Number.isFinite(cadangan) && cadangan > 0 ? cadangan : null
 }
 
 export function isKategoriLainnya(aturan) {
