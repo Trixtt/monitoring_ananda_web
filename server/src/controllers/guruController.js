@@ -4,7 +4,7 @@ import { rekapKelas, hitungSkorSiswa, hitungSemuaSiswa, mapelTerlemah, rekomenda
 import { kirimNotifikasiInApp } from '../services/notification.js'
 import { kirimWhatsApp, formatPesanNilai } from '../services/fonnte.js'
 import { cariSiswaTerakses, validasiSiswaDalamKelas } from '../services/aksesKelas.js'
-import { VARIABEL_SIKAP } from '../config/sikap.js'
+import { VARIABEL_SIKAP, cariAturanKategori } from '../config/sikap.js'
 import {
   transaksiSikapPublic as catatanSikapPublic,
   konfigurasiSikap,
@@ -57,6 +57,23 @@ function tanggalIndo(value) {
   const d = new Date(`${value}T00:00:00`)
   if (Number.isNaN(d.getTime())) return value
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+function labelKategoriSikap(item) {
+  const aturan = cariAturanKategori({
+    variabel: item?.variabel,
+    kategori: item?.kategori,
+    jenisTransaksi: item?.jenisTransaksi === 'pemulihan' ? 'pemulihan' : 'pengurangan'
+  })
+  if (aturan?.label) return aturan.label
+  const raw = String(item?.kategori || '').trim()
+  if (!raw) return 'Catatan sikap'
+  if (/\s/.test(raw)) return raw
+  return raw
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
 }
 
 async function petaNamaSiswa(siswaIds) {
@@ -473,9 +490,11 @@ export async function guruSikapBulk(req, res) {
           const nama = namaMap.get(item.siswaId) || 'Ananda'
           const keterangan = item.keterangan ? ` Keterangan: ${item.keterangan}.` : ''
           const pesanPemulihan = item.jenisTransaksi === 'pemulihan'
+          const labelKategori = labelKategoriSikap(item)
+          const labelVariabel = item.variabel ? ` (${item.variabel})` : ''
           const isi = pesanPemulihan
-            ? `${nama} menunjukkan perkembangan positif pada variabel ${item.variabel} pada ${tanggalIndo(item.tanggal)}.${keterangan}`
-            : `${nama}: ${item.kategori}${item.variabel ? ` pada variabel ${item.variabel}` : ''} tanggal ${tanggalIndo(item.tanggal)}.${keterangan}`
+            ? `${nama} menunjukkan perkembangan positif: ${labelKategori}${labelVariabel} pada ${tanggalIndo(item.tanggal)}.${keterangan}`
+            : `${nama}: ${labelKategori}${labelVariabel} pada ${tanggalIndo(item.tanggal)}.${keterangan}`
           return kirimNotifikasiInApp(ortu.id, {
             judul: pesanPemulihan ? 'Perkembangan sikap' : 'Catatan sikap',
             pesan: isi,
