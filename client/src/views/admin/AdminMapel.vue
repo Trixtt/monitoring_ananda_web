@@ -26,7 +26,7 @@
           <tbody>
             <tr v-for="(m, i) in list" :key="m.id">
               <td>{{ i + 1 }}</td>
-              <td class="font-label-md text-deep-navy dark:text-ice-white">{{ m.nama }}</td>
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ m.nama }}</td>
               <td class="text-right whitespace-nowrap">
                 <button class="btn-ghost !px-2" @click="openForm(m)" aria-label="Edit">
                   <span class="material-symbols-outlined text-[20px]">edit</span>

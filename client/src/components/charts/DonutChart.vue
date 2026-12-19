@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col items-center gap-5">
+  <div class="flex flex-col items-center gap-6">
     <div class="relative w-40 h-40 sm:w-44 sm:h-44 shrink-0">
       <svg
         viewBox="0 0 180 180"
@@ -32,17 +32,17 @@
         />
       </svg>
       <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span class="font-headline-md text-deep-navy dark:text-ice-white leading-none">{{ total }}</span>
-        <span class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">{{ centerLabel }}</span>
+        <span class="font-headline-md text-deep-navy dark:text-midnight-text leading-none">{{ total }}</span>
+        <span class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">{{ centerLabel }}</span>
       </div>
     </div>
 
-    <ul class="w-full space-y-2.5">
+    <ul class="w-full space-y-3">
       <li v-for="seg in segments" :key="seg.key" class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: seg.color }"></span>
-        <span class="font-body-md text-on-surface-variant dark:text-ice-white/60 flex-1 min-w-0 truncate">{{ seg.label }}</span>
-        <span class="font-label-md text-deep-navy dark:text-ice-white tabular-nums">{{ seg.value }}</span>
-        <span class="font-label-sm text-outline dark:text-ice-white/40 w-10 text-right tabular-nums">{{ persen(seg.value) }}%</span>
+        <span class="font-body-md text-on-surface-variant dark:text-midnight-muted flex-1 min-w-0 truncate">{{ seg.label }}</span>
+        <span class="font-label-md text-deep-navy dark:text-midnight-text tabular-nums">{{ seg.value }}</span>
+        <span class="font-label-sm text-outline dark:text-midnight-text/40 w-10 text-right tabular-nums">{{ persen(seg.value) }}%</span>
       </li>
     </ul>
   </div>

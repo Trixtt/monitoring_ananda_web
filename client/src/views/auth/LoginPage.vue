@@ -6,14 +6,14 @@
     </div>
 
     <div class="card p-6 md:p-8">
-      <h1 class="font-headline-lg text-deep-navy dark:text-ice-white hidden lg:block">Masuk ke Aplikasi</h1>
+      <h1 class="font-headline-lg text-deep-navy dark:text-midnight-text hidden lg:block">Masuk ke Aplikasi</h1>
       <p class="page-subtitle mb-6 hidden lg:block">Sistem Monitoring Perkembangan Siswa</p>
 
       <form @submit.prevent="submit" class="space-y-4">
         <div>
           <label class="label" for="username">Username</label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant dark:text-ice-white/50">person</span>
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant dark:text-midnight-text/50">person</span>
             <input id="username" v-model="form.username" class="input pl-11" placeholder="Masukkan username" autocomplete="username" required />
           </div>
         </div>
@@ -33,19 +33,18 @@
         </button>
       </form>
 
-      <div class="flex items-center justify-between mt-4 pt-4 border-t border-surface-variant dark:border-white/10">
+      <div class="flex items-center justify-between mt-4 pt-4 border-t border-surface-variant dark:border-midnight-border">
         <router-link to="/lupa-password" class="font-label-sm text-dark-teal hover:underline dark:text-light-teal">Lupa password?</router-link>
-        <router-link to="/" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 hover:text-dark-teal dark:hover:text-light-teal">Beranda</router-link>
+        <router-link to="/" class="font-label-sm text-on-surface-variant dark:text-midnight-muted hover:text-dark-teal dark:hover:text-light-teal">Beranda</router-link>
       </div>
     </div>
 
-    <div v-if="demoMode" class="mt-5 rounded-xl bg-ice-white dark:bg-white/5 border border-light-teal/40 dark:border-white/10 text-on-surface-variant dark:text-ice-white/70 p-4 text-sm">
-      <p class="font-label-md text-deep-navy dark:text-ice-white mb-2">Akun demo (khusus demo lokal)</p>
+    <div v-if="demoMode" class="mt-5 rounded-xl bg-ice-white dark:bg-white/5 border border-light-teal/40 dark:border-midnight-border text-on-surface-variant dark:text-midnight-muted p-4 text-sm">
+      <p class="font-label-md text-deep-navy dark:text-midnight-text mb-2">Akun demo (khusus demo lokal)</p>
       <p>Admin: <code class="text-dark-teal dark:text-light-teal">admin / Admin#2026</code></p>
       <p>Kepala Sekolah: <code class="text-dark-teal dark:text-light-teal">kepsek / Kepsek#2026</code></p>
       <p>Wali Kelas: <code class="text-dark-teal dark:text-light-teal">wali1 / Wali#2026</code> (Kelas 1)</p>
       <p>Orang Tua: <code class="text-dark-teal dark:text-light-teal">2025001 / Ortu#2026</code></p>
-      <p class="font-label-sm mt-2 text-outline dark:text-ice-white/50">Ganti password demo melalui menu Profil sebelum dipakai dengan data asli.</p>
     </div>
   </AuthShell>
 </template>

@@ -1,6 +1,6 @@
 <template>
-  <div v-if="pages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-surface-variant dark:border-white/10">
-    <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+  <div v-if="pages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-surface-variant dark:border-midnight-border">
+    <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
       Menampilkan {{ from }}&ndash;{{ to }} dari {{ total }}
     </p>
     <div class="flex items-center gap-1.5">
@@ -8,11 +8,11 @@
         <span class="material-symbols-outlined text-[18px]">chevron_left</span>
       </button>
       <template v-for="p in visiblePages" :key="p">
-        <span v-if="p === '…'" class="px-1 font-label-sm text-on-surface-variant dark:text-ice-white/60">&hellip;</span>
+        <span v-if="p === '…'" class="px-1 font-label-sm text-on-surface-variant dark:text-midnight-muted">&hellip;</span>
         <button
           v-else
           class="min-w-[36px] h-9 px-2 rounded-lg font-label-md transition-all active:scale-[0.97]"
-          :class="p === page ? 'bg-gradient-to-r from-dark-teal to-light-teal text-white shadow-card' : 'text-on-surface-variant dark:text-ice-white/70 hover:bg-surface-container-low dark:hover:bg-white/10'"
+          :class="p === page ? 'bg-gradient-to-r from-dark-teal to-light-teal text-white shadow-card' : 'text-on-surface-variant dark:text-midnight-muted hover:bg-surface-container-low dark:hover:bg-white/10'"
           @click="go(p)"
         >
           {{ p }}

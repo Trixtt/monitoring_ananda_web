@@ -1,7 +1,7 @@
 <template>
   <Popover class="relative">
     <PopoverButton
-      class="relative p-2.5 rounded-full text-on-surface-variant dark:text-ice-white/80 hover:bg-surface-container-low dark:hover:bg-white/10 transition-colors focus:outline-none"
+      class="relative p-2.5 rounded-full text-on-surface-variant dark:text-midnight-text/80 hover:bg-surface-container-low dark:hover:bg-white/10 transition-colors focus:outline-none"
       aria-label="Notifikasi"
     >
       <span class="material-symbols-outlined text-[22px]">notifications</span>
@@ -23,10 +23,10 @@
     >
       <PopoverPanel v-slot="{ close }" class="absolute right-0 mt-2 w-[320px] sm:w-[380px] origin-top-right z-50">
         <div class="card p-0 overflow-hidden shadow-lift-md">
-          <div class="px-4 pt-3 pb-2 border-b border-surface-variant dark:border-white/10 bg-surface-container-low/50 dark:bg-white/5">
+          <div class="px-4 pt-3 pb-2 border-b border-surface-variant dark:border-midnight-border bg-surface-container-low/50 dark:bg-white/5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <p class="font-title-lg text-deep-navy dark:text-ice-white text-[16px]">Notifikasi</p>
+                <p class="font-title-lg text-deep-navy dark:text-midnight-text text-[16px]">Notifikasi</p>
                 <span v-if="notif.connected" class="inline-flex items-center gap-1 font-label-sm text-status-aman">
                   <span class="w-1.5 h-1.5 rounded-full bg-status-aman animate-pulse"></span>
                   Live
@@ -46,7 +46,7 @@
                 v-for="tab in tabs"
                 :key="tab.key"
                 class="px-2.5 py-1 rounded-lg font-label-sm transition-colors"
-                :class="activeTab === tab.key ? 'bg-dark-teal text-white dark:bg-light-teal dark:text-deep-navy' : 'text-on-surface-variant hover:bg-surface-container-low dark:text-ice-white/60 dark:hover:bg-white/10'"
+                :class="activeTab === tab.key ? 'bg-dark-teal text-white dark:bg-light-teal dark:text-deep-navy' : 'text-on-surface-variant hover:bg-surface-container-low dark:text-midnight-muted dark:hover:bg-white/10'"
                 @click="activeTab = tab.key"
               >
                 {{ tab.label }}
@@ -56,7 +56,7 @@
           </div>
 
           <div class="max-h-[380px] overflow-y-auto hide-scrollbar">
-            <div v-if="!daftar.length" class="text-center py-12 text-on-surface-variant dark:text-ice-white/60">
+            <div v-if="!daftar.length" class="text-center py-12 text-on-surface-variant dark:text-midnight-muted">
               <span class="material-symbols-outlined text-5xl text-outline-variant dark:text-white/20 block mb-2">
                 {{ activeTab === 'belum' ? 'mark_email_read' : 'notifications_none' }}
               </span>
@@ -76,9 +76,9 @@
                     <span class="material-symbols-outlined text-[18px]">{{ iconTipe(n.tipe) }}</span>
                   </span>
                   <div class="min-w-0 flex-1">
-                    <p class="font-label-md text-deep-navy dark:text-ice-white">{{ n.judul }}</p>
-                    <p class="font-body-md text-on-surface-variant dark:text-ice-white/70 text-sm">{{ n.pesan }}</p>
-                    <p class="font-label-sm text-outline dark:text-ice-white/40 mt-0.5">{{ waktu(n.createdAt) }}</p>
+                    <p class="font-label-md text-deep-navy dark:text-midnight-text">{{ n.judul }}</p>
+                    <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">{{ n.pesan }}</p>
+                    <p class="font-label-sm text-outline dark:text-midnight-text/40 mt-0.5">{{ waktu(n.createdAt) }}</p>
                   </div>
                   <span v-if="!n.isRead" class="w-2 h-2 rounded-full bg-light-teal shrink-0 mt-2"></span>
                 </div>

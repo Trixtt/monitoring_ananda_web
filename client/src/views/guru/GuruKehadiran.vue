@@ -3,7 +3,7 @@
     <div>
       <h1 class="page-title">Rekap Kehadiran</h1>
       <p class="page-subtitle">Input kehadiran harian seluruh siswa dalam satu kelas</p>
-      <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
+      <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">
         Izin dan sakit dihitung sebagai kehadiran efektif; hanya alpa yang mengurangi skor.
         Pilih status untuk setiap siswa sebelum menyimpan — tidak ada status otomatis.
       </p>
@@ -27,8 +27,8 @@
           </button>
         </div>
       </div>
-      <div v-if="summary" class="flex flex-wrap gap-3 mt-4 pt-4 border-t border-surface-variant dark:border-white/10">
-        <span v-for="(r, key) in summary" :key="key" class="badge bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-ice-white/60 capitalize">
+      <div v-if="summary" class="flex flex-wrap gap-3 mt-4 pt-4 border-t border-surface-variant dark:border-midnight-border">
+        <span v-for="(r, key) in summary" :key="key" class="badge bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-midnight-muted capitalize">
           {{ key }}: {{ r }}
         </span>
       </div>
@@ -50,9 +50,9 @@
           <tbody>
             <tr v-for="row in rows" :key="row.siswa.id">
               <td>{{ row.siswa.nomorAbsen }}</td>
-              <td class="font-label-md text-deep-navy dark:text-ice-white">{{ row.siswa.nama }}</td>
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ row.siswa.nama }}</td>
               <td class="whitespace-nowrap">
-                <label v-for="st in statusList" :key="st.value" class="inline-flex items-center gap-1.5 mr-3 font-label-sm cursor-pointer" :class="row.status === st.value ? st.text : 'text-on-surface-variant dark:text-ice-white/60'">
+                <label v-for="st in statusList" :key="st.value" class="inline-flex items-center gap-1.5 mr-3 font-label-sm cursor-pointer" :class="row.status === st.value ? st.text : 'text-on-surface-variant dark:text-midnight-muted'">
                   <input type="radio" :name="'hadir-' + row.siswa.id" :value="st.value" v-model="row.status" class="accent-dark-teal" />
                   {{ st.label }}
                 </label>

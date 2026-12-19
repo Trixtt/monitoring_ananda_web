@@ -28,7 +28,7 @@
           <div>
             <label class="label" for="mn-cari">Cari Siswa</label>
             <div class="relative">
-              <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-ice-white/50">search</span>
+              <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-midnight-text/50">search</span>
               <input id="mn-cari" v-model="cari" type="text" class="input pl-10" placeholder="Nama atau NISN" />
             </div>
           </div>
@@ -48,8 +48,8 @@
 
       <!-- Tabel monitoring -->
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Rekap Per Siswa</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Rekap Per Siswa</h2>
           <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ filtered.length }} siswa</span>
         </div>
         <div class="table-shell">
@@ -70,7 +70,7 @@
             <tbody>
               <tr v-for="item in filtered" :key="item.siswa.id">
                 <td>{{ item.siswa.nomorAbsen }}</td>
-                <td class="font-label-md text-deep-navy dark:text-ice-white">
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">
                   <span class="inline-flex items-center gap-2">
                     {{ item.siswa.nama }}
                     <span v-if="item.siswa.statusABK" class="badge bg-status-abk/15 text-status-abk dark:bg-status-abk/20">ABK</span>
@@ -80,12 +80,12 @@
                 <td class="text-right font-label-md">{{ item.skor.abk ? '-' : persen(item.skor.skorKehadiran) }}</td>
                 <td class="text-right font-label-md">
                   <span>{{ item.skor.abk ? '-' : formatRataSikap(item.skor.detail) }}</span>
-                  <span v-if="!item.skor.abk" class="block font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                  <span v-if="!item.skor.abk" class="block font-label-sm text-on-surface-variant dark:text-midnight-muted">
                     {{ item.skor.detail.predikatSikap?.kode || '-' }} &middot; {{ item.skor.detail.jumlahCatatanSikap ?? 0 }} transaksi
                   </span>
                 </td>
                 <td class="text-right">{{ item.jumlahNilai }}</td>
-                <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.mapelTerlemah || '-' }}</td>
+                <td class="text-on-surface-variant dark:text-midnight-muted">{{ item.mapelTerlemah || '-' }}</td>
                 <td><StatusBadge :kode="item.skor.kategori.kode" /></td>
                 <td>
                   <router-link :to="`/guru/siswa/${item.siswa.id}`" class="btn-ghost !px-2" aria-label="Lihat detail">
@@ -94,7 +94,7 @@
                 </td>
               </tr>
               <tr v-if="!filtered.length">
-                <td colspan="9" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Tidak ada siswa yang cocok dengan filter</td>
+                <td colspan="9" class="text-center text-on-surface-variant dark:text-midnight-muted py-8">Tidak ada siswa yang cocok dengan filter</td>
               </tr>
             </tbody>
           </table>

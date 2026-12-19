@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen bg-background dark:bg-deep-navy flex flex-col items-center justify-center px-4 overflow-hidden">
+  <div class="relative min-h-screen bg-background dark:bg-midnight flex flex-col items-center justify-center px-4 overflow-hidden">
     <!-- Dekorasi blob -->
     <div class="nf-blob bg-light-teal/40 w-[420px] h-[420px] -top-24 -left-24"></div>
     <div class="nf-blob nf-blob-slow bg-dark-teal/30 w-[360px] h-[360px] bottom-0 right-0"></div>
@@ -22,8 +22,8 @@
         <span class="nf-digit nf-delay-2">4</span>
       </div>
 
-      <h1 class="mt-4 font-headline-lg text-deep-navy dark:text-ice-white">Oops! Halaman tidak ditemukan</h1>
-      <p class="mt-2 max-w-md font-body-md text-on-surface-variant dark:text-ice-white/60">
+      <h1 class="mt-4 font-headline-lg text-deep-navy dark:text-midnight-text">Oops! Halaman tidak ditemukan</h1>
+      <p class="mt-2 max-w-md font-body-md text-on-surface-variant dark:text-midnight-muted">
         Sepertinya halaman yang Anda cari sudah dipindahkan atau tidak pernah ada. Jangan khawatir, mari kembali ke jalur yang benar.
       </p>
 
@@ -57,7 +57,7 @@ const auth = useAuthStore()
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
-  background: linear-gradient(135deg, #088395 0%, #37b7c3 55%, #071952 100%);
+  background: linear-gradient(135deg, #088395 0%, #37b7c3 55%, #202020 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

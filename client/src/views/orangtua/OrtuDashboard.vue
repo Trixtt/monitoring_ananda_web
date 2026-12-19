@@ -14,16 +14,16 @@
           <span class="w-12 h-12 rounded-xl flex items-center justify-center shadow-card mb-3" :class="s.chip">
             <span class="material-symbols-outlined text-[24px] text-white">{{ s.icon }}</span>
           </span>
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">{{ s.label }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">{{ s.label }}</p>
           <AnimatedNumber
             v-if="s.count !== null"
             :value="s.count"
             :suffix="s.suffix"
             :decimals="s.decimals"
-            class="font-headline-md text-deep-navy dark:text-ice-white leading-tight"
+            class="font-headline-md text-deep-navy dark:text-midnight-text leading-tight"
           />
-          <p v-else class="font-headline-md text-deep-navy dark:text-ice-white leading-tight">ABK</p>
-          <p v-if="s.catatan" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">{{ s.catatan }}</p>
+          <p v-else class="font-headline-md text-deep-navy dark:text-midnight-text leading-tight">ABK</p>
+          <p v-if="s.catatan" class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">{{ s.catatan }}</p>
           <div v-if="s.badge" class="mt-2"><StatusBadge :kode="s.badge" :provisional="s.provisional" /></div>
         </div>
       </div>
@@ -34,9 +34,9 @@
           <span class="w-11 h-11 rounded-xl flex items-center justify-center shadow-card mb-3" :class="nav.chip">
             <span class="material-symbols-outlined text-[22px] text-white">{{ nav.icon }}</span>
           </span>
-          <p class="font-title-lg text-deep-navy dark:text-ice-white mb-1">{{ nav.label }}</p>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-3">{{ nav.desc }}</p>
-          <p v-if="nav.to === '/orangtua/monitoring'" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1 mb-3">
+          <p class="font-title-lg text-deep-navy dark:text-midnight-text mb-1">{{ nav.label }}</p>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-3">{{ nav.desc }}</p>
+          <p v-if="nav.to === '/orangtua/monitoring'" class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1 mb-3">
             {{ data?.ringkasSikap?.jumlahCatatan ?? 0 }} transaksi sikap
           </p>
           <p class="font-label-sm text-dark-teal dark:text-light-teal flex items-center gap-1 mt-auto">
@@ -48,8 +48,8 @@
 
       <!-- Rekomendasi -->
       <div v-if="data.rekomendasi" class="card p-6 border-l-4 border-dark-teal">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-2">Rekomendasi untuk Ananda</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-3">{{ data.rekomendasi.pesan }}</p>
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-2">Rekomendasi untuk Ananda</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-3">{{ data.rekomendasi.pesan }}</p>
         <ul class="space-y-2">
           <li v-for="r in data.rekomendasi.daftar" :key="r" class="flex items-start gap-2 font-body-md text-on-surface text-sm">
             <span class="material-symbols-outlined text-[18px] text-dark-teal mt-0.5">favorite</span>
@@ -61,16 +61,16 @@
       <!-- Kehadiran ringkas -->
       <div class="card p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Kehadiran Bulan Ini</h2>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Kehadiran Bulan Ini</h2>
           <router-link to="/orangtua/monitoring" class="btn-ghost">
             Detail
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
           </router-link>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div v-for="(r, key) in data.ringkasKehadiran" :key="key" class="text-center rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/40 dark:border-white/10 p-4">
-            <p class="font-headline-lg text-deep-navy dark:text-ice-white">{{ r }}</p>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 capitalize">{{ key }}</p>
+          <div v-for="(r, key) in data.ringkasKehadiran" :key="key" class="text-center rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/40 dark:border-midnight-border p-4">
+            <p class="font-headline-lg text-deep-navy dark:text-midnight-text">{{ r }}</p>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted capitalize">{{ key }}</p>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 <template>
-  <div ref="scrollRoot" class="h-svh overflow-y-auto scrollbar-thin snap-y snap-proximity bg-background dark:bg-deep-navy overscroll-contain">
+  <div ref="scrollRoot" class="h-svh overflow-y-auto scrollbar-thin snap-y snap-proximity bg-background dark:bg-midnight overscroll-contain">
     <!-- Navbar -->
-    <header class="sticky top-0 z-40 bg-deep-navy/90 backdrop-blur-md border-b border-white/10">
+    <header class="sticky top-0 z-40 bg-deep-navy/90 dark:bg-midnight-chrome/90 backdrop-blur-md border-b border-white/10">
       <div class="container-site flex items-center justify-between h-16 relative">
         <button class="flex items-center gap-2.5" @click="scrollTo('beranda')" aria-label="Beranda">
               <img src="/logo.svg" alt="SD Negeri 4 Keling" width="36" height="36" class="w-9 h-9 shrink-0 drop-shadow" />
@@ -50,7 +50,7 @@
       </div>
 
       <transition name="drop">
-        <nav v-if="mobileOpen" class="md:hidden border-t border-white/10 bg-deep-navy px-4 py-3 space-y-1">
+        <nav v-if="mobileOpen" class="md:hidden border-t border-white/10 bg-deep-navy dark:bg-midnight-chrome px-4 py-3 space-y-1">
           <button
             v-for="item in navLinks"
             :key="item.id"
@@ -66,21 +66,22 @@
     </header>
 
     <!-- Hero / Beranda -->
-    <section id="beranda" @mousemove="onHeroMove" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-center relative overflow-hidden bg-gradient-to-br from-deep-navy via-[#06306a] to-dark-teal text-white">
+    <section id="beranda" @mousemove="onHeroMove" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-end relative overflow-hidden bg-gradient-to-br from-deep-navy via-[#06306a] to-dark-teal text-white">
+      <div class="absolute inset-x-0 -top-[44%] h-[148%] bg-cover bg-center pointer-events-none" style="background-image: url('/background-landing.jpeg'); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 95%); mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 95%)"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-deep-navy/25 via-deep-navy/80 to-deep-navy dark:to-midnight pointer-events-none"></div>
       <div class="blob-parallax absolute -top-24 -left-24 w-96 h-96 rounded-full bg-light-teal/20 blur-3xl pointer-events-none" data-speed="0.25" data-cursor="1"></div>
       <div class="blob-parallax absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-light-teal/15 blur-3xl pointer-events-none" data-speed="0.4" data-cursor="1"></div>
       <div class="blob-parallax absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-white/5 blur-2xl pointer-events-none" data-speed="0.55" data-cursor="1"></div>
       <div class="absolute inset-0 pointer-events-none opacity-[0.07]" style="background-image: linear-gradient(to right, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 48px 48px;"></div>
 
-      <div class="container-site relative py-20 md:py-24 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        <div class="animate-fade-up">
-          <h1 class="font-headline-lg text-[34px] sm:text-[42px] lg:text-[52px] leading-[1.1] mb-6">
-            Pantau Perkembangan
-            <span class="text-gradient typewriter-text" :style="{ minWidth: typeMinWidth }">{{ typed }}<span class="type-cursor">|</span></span>
-            Ananda dalam Satu Genggaman
+      <div class="container-site relative pt-40 pb-20 md:pt-48 md:pb-24 grid items-end">
+        <div class="animate-fade-up max-w-3xl">
+          <h1 class="font-headline-lg text-[30px] sm:text-[38px] lg:text-[46px] leading-[1.18] mb-6">
+            Sistem monitoring dan<br class="hidden sm:block" /> rekomendasi perkembangan siswa<br />
+            <span class="text-gradient school-name whitespace-nowrap">SD Negeri 4 Keling</span>
           </h1>
           <p class="font-body-lg text-ice-white/80 mb-9 max-w-lg">
-            Sistem informasi monitoring perkembangan siswa berbasis sistem pendukung keputusan. Guru, wali kelas, dan orang tua dapat memantau nilai akademik, kehadiran, dan catatan perilaku siswa secara transparan.
+            Sistem informasi monitoring perkembangan siswa dengan sistem pendukung keputusan. Guru, wali kelas, dan orang tua dapat memantau nilai akademik, kehadiran, dan catatan perilaku siswa secara transparan.
           </p>
           <div class="flex flex-wrap gap-3">
             <button v-magnet @click="scrollTo('fitur')" class="btn bg-gradient-to-r from-dark-teal to-light-teal text-white hover:brightness-110 shadow-card">
@@ -93,109 +94,68 @@
             </router-link>
           </div>
         </div>
-
-        <div class="hidden md:block animate-fade-up" style="animation-delay: 150ms">
-          <div class="relative">
-            <div
-              ref="tiltCard"
-              class="tilt-card bg-white/5 backdrop-blur-md rounded-2xl border border-white/15 p-6 shadow-lift-md"
-              @mousemove="onTilt"
-              @mouseleave="resetTilt"
-            >
-              <div class="flex items-center justify-between mb-5">
-                <p class="font-label-md text-ice-white/70">Indikator Perkembangan</p>
-                <span class="badge bg-status-aman/20 text-status-aman border border-status-aman/30">Contoh</span>
-              </div>
-              <div v-for="(b, i) in bars" :key="b.label" class="space-y-1.5 mb-4 last:mb-0">
-                <div class="flex justify-between text-sm">
-                  <span class="text-ice-white/80">{{ b.label }}</span>
-                  <span class="font-label-md" :class="b.color">{{ b.value }}</span>
-                </div>
-                <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
-                  <div class="h-full rounded-full grow-bar" :class="b.bar" :style="{ width: b.percent, animationDelay: (0.15 * (i + 1)) + 's' }"></div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between pt-4 mt-5 border-t border-white/10">
-                <div class="flex items-center gap-2 text-[11px] text-ice-white/60">
-                  <span class="material-symbols-outlined text-[18px]">fact_check</span>
-                  Skor &amp; klasifikasi otomatis
-                </div>
-                <span class="font-label-sm text-ice-white/70">Skor SAW &middot; {{ skorText }}</span>
-              </div>
-            </div>
-
-            <div class="absolute -right-4 -top-5 flex items-center gap-2 rounded-xl bg-white/95 text-deep-navy px-3 py-2 shadow-lift-md float">
-              <span class="material-symbols-outlined text-[18px] text-status-aman" data-fill="true">notifications_active</span>
-              <span class="font-label-sm">Nilai terkirim</span>
-            </div>
-            <div class="absolute -left-6 -bottom-5 flex items-center gap-2 rounded-xl bg-white/95 text-deep-navy px-3 py-2 shadow-lift-md float" style="animation-delay: 1.2s">
-              <span class="material-symbols-outlined text-[18px] text-dark-teal" data-fill="true">trending_up</span>
-              <span class="font-label-sm">Kehadiran 96%</span>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- Statistik -->
-    <section class="py-14 md:py-16 bg-background dark:bg-deep-navy">
+    <section class="py-14 md:py-16 bg-background dark:bg-midnight">
       <div class="container-site">
         <div ref="statsBand" class="stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
           <div v-for="(s, i) in stats" :key="s.label" class="stat-item card card-hover p-6 text-center" :style="{ transitionDelay: i * 80 + 'ms' }">
             <span class="material-symbols-outlined text-[28px] text-dark-teal dark:text-light-teal mb-2 block">{{ s.icon }}</span>
-            <p class="font-headline-lg text-deep-navy dark:text-ice-white leading-none">
+            <p class="font-headline-lg text-deep-navy dark:text-midnight-text leading-none">
               {{ statsNums[i] }}<span class="text-dark-teal dark:text-light-teal">{{ s.suffix }}</span>
             </p>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1.5">{{ s.label }}</p>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1.5">{{ s.label }}</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Tentang (Profil Sekolah) -->
-    <section id="tentang" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-center py-20 bg-pure-white dark:bg-[#0a1a4a] relative overflow-hidden">
+    <section id="tentang" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-center py-20 bg-pure-white dark:bg-midnight relative overflow-hidden">
       <div class="blob-parallax absolute -top-20 -right-24 w-96 h-96 rounded-full bg-light-teal/10 blur-3xl pointer-events-none" data-speed="0.3"></div>
       <div class="blob-parallax absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-dark-teal/10 blur-3xl pointer-events-none" data-speed="0.45"></div>
       <div class="container-site relative">
         <div class="reveal text-center mb-12">
           <p class="font-label-md text-dark-teal dark:text-light-teal mb-2">TENTANG</p>
-          <h2 class="font-headline-lg text-deep-navy dark:text-ice-white">Profil Sekolah</h2>
+          <h2 class="font-headline-lg text-deep-navy dark:text-midnight-text">Profil Sekolah</h2>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-6 items-start">
-          <div class="card p-6 md:p-8 reveal">
+        <div class="grid lg:grid-cols-2 gap-6 items-stretch">
+          <div class="card p-6 md:p-8 reveal flex flex-col h-full">
             <div class="flex items-center gap-3 mb-5">
               <img src="/logo.svg" alt="Logo SD Negeri 4 Keling" width="48" height="48" class="w-12 h-12 shrink-0 drop-shadow" />
               <div>
-                <h3 class="font-title-lg text-deep-navy dark:text-ice-white leading-tight">SD Negeri 4 Keling</h3>
-                <p class="font-label-sm text-on-surface-variant dark:text-ice-white/50">Kec. Keling, Kab. Jepara, Jawa Tengah</p>
+                <h3 class="font-title-lg text-deep-navy dark:text-midnight-text leading-tight">SD Negeri 4 Keling</h3>
+                <p class="font-label-sm text-on-surface-variant dark:text-midnight-text/50">Kec. Keling, Kab. Jepara, Jawa Tengah</p>
               </div>
             </div>
-            <p class="font-body-md text-on-surface-variant dark:text-ice-white/70 mb-6">{{ profil.deskripsi }}</p>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div v-for="info in profil.info" :key="info.label" class="flex items-start gap-2.5 rounded-xl bg-surface-container-low dark:bg-white/5 px-3.5 py-3">
+            <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-6">{{ profil.deskripsi }}</p>
+            <div class="grid sm:grid-cols-2 gap-3 md:gap-4">
+              <div v-for="info in profil.info" :key="info.label" class="flex items-start gap-2.5 rounded-xl bg-surface-container-low dark:bg-white/5 px-3.5 py-3 md:py-4">
                 <span class="material-symbols-outlined text-[20px] text-dark-teal dark:text-light-teal">{{ info.icon }}</span>
                 <div class="min-w-0">
-                  <p class="text-[11px] text-on-surface-variant dark:text-ice-white/50">{{ info.label }}</p>
-                  <p class="font-label-md text-deep-navy dark:text-ice-white leading-tight mt-0.5">{{ info.value }}</p>
+                  <p class="text-[11px] text-on-surface-variant dark:text-midnight-text/50">{{ info.label }}</p>
+                  <p class="font-label-md text-deep-navy dark:text-midnight-text leading-tight mt-0.5">{{ info.value }}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="card p-6 md:p-8 reveal" style="transition-delay: 100ms">
+          <div class="card p-6 md:p-8 reveal flex flex-col h-full" style="transition-delay: 100ms">
             <div class="flex items-center gap-2 mb-3">
               <span class="material-symbols-outlined text-[22px] text-dark-teal dark:text-light-teal" data-fill="true">flag</span>
-              <h3 class="font-title-lg text-deep-navy dark:text-ice-white">Visi Sekolah</h3>
+              <h3 class="font-title-lg text-deep-navy dark:text-midnight-text">Visi Sekolah</h3>
             </div>
-            <p class="font-body-md text-on-surface-variant dark:text-ice-white/70 italic border-l-4 border-light-teal pl-4 mb-8">{{ profil.visi }}</p>
+            <p class="font-body-md text-on-surface-variant dark:text-midnight-muted italic border-l-4 border-light-teal pl-4 mb-8">{{ profil.visi }}</p>
 
             <div class="flex items-center gap-2 mb-4">
               <span class="material-symbols-outlined text-[22px] text-dark-teal dark:text-light-teal" data-fill="true">checklist</span>
-              <h3 class="font-title-lg text-deep-navy dark:text-ice-white">Misi Sekolah</h3>
+              <h3 class="font-title-lg text-deep-navy dark:text-midnight-text">Misi Sekolah</h3>
             </div>
-            <ul class="space-y-2.5">
-              <li v-for="m in profil.misi" :key="m" class="flex items-start gap-2.5 font-body-md text-on-surface-variant dark:text-ice-white/70">
+            <ul class="space-y-2.5 md:space-y-3">
+              <li v-for="m in profil.misi" :key="m" class="flex items-start gap-2.5 font-body-md text-on-surface-variant dark:text-midnight-muted">
                 <span class="material-symbols-outlined text-[18px] text-dark-teal dark:text-light-teal mt-0.5">check_circle</span>
                 {{ m }}
               </li>
@@ -212,21 +172,21 @@
       <div class="container-site relative">
         <div class="reveal text-center mb-12">
           <p class="font-label-md text-dark-teal dark:text-light-teal mb-2">FITUR</p>
-          <h2 class="font-headline-lg text-deep-navy dark:text-ice-white">Sistem Monitoring Perkembangan Siswa</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mt-3 max-w-2xl mx-auto">
+          <h2 class="font-headline-lg text-deep-navy dark:text-midnight-text">Sistem Monitoring Perkembangan Siswa</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mt-3 max-w-2xl mx-auto">
             Pantau nilai akademik, kehadiran, dan catatan perilaku siswa secara transparan berbasis sistem pendukung keputusan metode SAW.
           </p>
         </div>
 
         <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-16">
           <div class="reveal">
-            <p class="font-body-lg text-on-surface-variant dark:text-ice-white/70 mb-6">
+            <p class="font-body-lg text-on-surface-variant dark:text-midnight-muted mb-6">
               Sistem ini membantu sekolah menerapkan deteksi dini terhadap kesulitan belajar melalui metode SAW. Setiap siswa diklasifikasikan ke dalam kondisi Baik/Aman, Perlu Perhatian, atau Berisiko berdasarkan tiga aspek utama berikut, dengan penanganan khusus untuk siswa berkebutuhan khusus.
             </p>
             <div class="grid sm:grid-cols-3 gap-3">
-              <div v-for="a in aspek" :key="a.label" class="flex items-center gap-2 rounded-xl bg-ice-white dark:bg-white/5 border border-light-teal/30 dark:border-white/10 px-3 py-2.5">
+              <div v-for="a in aspek" :key="a.label" class="flex items-center gap-2 rounded-xl bg-ice-white dark:bg-white/5 border border-light-teal/30 dark:border-midnight-border px-3 py-2.5">
                 <span class="material-symbols-outlined text-[20px] text-dark-teal dark:text-light-teal">{{ a.icon }}</span>
-                <span class="font-label-md text-deep-navy dark:text-ice-white">{{ a.label }}</span>
+                <span class="font-label-md text-deep-navy dark:text-midnight-text">{{ a.label }}</span>
               </div>
             </div>
           </div>
@@ -234,13 +194,13 @@
           <div class="reveal" style="transition-delay: 100ms">
             <div class="relative">
               <div
-                class="bg-white dark:bg-[#0d2357] rounded-2xl border border-surface-variant dark:border-white/10 shadow-lift-md p-6"
+                class="bg-white dark:bg-midnight-surface rounded-2xl border border-surface-variant dark:border-midnight-border shadow-lift-md p-6"
                 @mouseenter="pauseAlur"
                 @mouseleave="resumeAlur"
               >
                 <div class="flex items-center gap-2 mb-5">
                   <span class="material-symbols-outlined text-[20px] text-dark-teal dark:text-light-teal" data-fill="true">functions</span>
-                  <p class="font-label-md text-deep-navy dark:text-ice-white">Alur penilaian</p>
+                  <p class="font-label-md text-deep-navy dark:text-midnight-text">Alur penilaian</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 mb-4">
@@ -250,7 +210,7 @@
                     class="flex items-center gap-2 px-3 py-2.5 rounded-xl font-label-sm transition-all active:scale-[0.98]"
                     :class="alurIdx === i
                       ? 'bg-gradient-to-r from-dark-teal to-light-teal text-white shadow-card'
-                      : 'bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-ice-white/70 hover:bg-surface-variant dark:hover:bg-white/10'"
+                      : 'bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-midnight-muted hover:bg-surface-variant dark:hover:bg-white/10'"
                     @click="setAlur(i)"
                   >
                     <span class="material-symbols-outlined text-[18px]">{{ st.icon }}</span>
@@ -273,18 +233,18 @@
                         <span class="material-symbols-outlined text-[18px]">{{ alur[alurIdx].icon }}</span>
                       </span>
                       <div>
-                        <p class="font-label-md text-deep-navy dark:text-ice-white">{{ alur[alurIdx].label }}</p>
-                        <p class="text-[11px] text-on-surface-variant dark:text-ice-white/50">{{ alur[alurIdx].step }} dari 4</p>
+                        <p class="font-label-md text-deep-navy dark:text-midnight-text">{{ alur[alurIdx].label }}</p>
+                        <p class="text-[11px] text-on-surface-variant dark:text-midnight-text/50">{{ alur[alurIdx].step }} dari 4</p>
                       </div>
                     </div>
-                    <p class="font-body-md text-on-surface-variant dark:text-ice-white/70 text-sm">{{ alur[alurIdx].desc }}</p>
+                    <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">{{ alur[alurIdx].desc }}</p>
                     <div v-if="alur[alurIdx].preview.length" class="flex flex-wrap gap-1.5 mt-3">
                       <span v-for="p in alur[alurIdx].preview" :key="p.label" class="badge border" :class="p.cls">{{ p.label }}</span>
                     </div>
                   </div>
                 </transition>
               </div>
-              <div class="absolute -right-3 -bottom-4 hidden md:flex items-center gap-2 rounded-xl bg-white/95 dark:bg-[#0d2357] text-deep-navy dark:text-ice-white px-3 py-2 shadow-lift-md border border-surface-variant dark:border-white/10 float">
+              <div class="absolute -right-3 -bottom-4 hidden md:flex items-center gap-2 rounded-xl bg-white/95 dark:bg-midnight-surface text-deep-navy dark:text-midnight-text px-3 py-2 shadow-lift-md border border-surface-variant dark:border-midnight-border float">
                 <span class="material-symbols-outlined text-[18px] text-dark-teal" data-fill="true">verified</span>
                 <span class="font-label-sm">Hasil langsung terlihat</span>
               </div>
@@ -297,40 +257,22 @@
             <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-dark-teal to-light-teal text-white flex items-center justify-center mb-4 shadow-card">
               <span class="material-symbols-outlined">{{ f.icon }}</span>
             </span>
-            <h3 class="font-title-lg text-deep-navy dark:text-ice-white mb-2">{{ f.title }}</h3>
-            <p class="font-body-md text-on-surface-variant dark:text-ice-white/60">{{ f.desc }}</p>
-          </div>
-        </div>
-
-        <div class="reveal">
-          <div class="card p-5 md:p-6">
-            <p class="font-label-md text-deep-navy dark:text-ice-white mb-4 flex items-center gap-2">
-              <span class="material-symbols-outlined text-[20px] text-dark-teal dark:text-light-teal">grade</span>
-              Empat kondisi hasil penilaian
-            </p>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div v-for="s in status" :key="s.label" class="flex items-start gap-2.5 rounded-xl border px-3.5 py-3" :class="s.cls">
-                <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" :class="s.dot"></span>
-                <div class="min-w-0">
-                  <p class="font-label-md text-deep-navy dark:text-ice-white leading-tight">{{ s.label }}</p>
-                  <p class="text-[11px] leading-tight text-on-surface-variant dark:text-ice-white/50 mt-0.5">{{ s.desc }}</p>
-                </div>
-              </div>
-            </div>
+            <h3 class="font-title-lg text-deep-navy dark:text-midnight-text mb-2">{{ f.title }}</h3>
+            <p class="font-body-md text-on-surface-variant dark:text-midnight-muted">{{ f.desc }}</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Berita -->
-    <section id="berita" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-center py-20 bg-pure-white dark:bg-[#0a1a4a] relative overflow-hidden">
+    <section id="berita" class="snap-start scroll-mt-16 min-h-[calc(100svh-4rem)] flex items-center py-20 bg-pure-white dark:bg-midnight relative overflow-hidden">
       <div class="blob-parallax absolute -top-24 right-10 w-80 h-80 rounded-full bg-light-teal/10 blur-3xl pointer-events-none" data-speed="0.35"></div>
       <div class="blob-parallax absolute -bottom-24 -left-10 w-80 h-80 rounded-full bg-dark-teal/10 blur-3xl pointer-events-none" data-speed="0.5"></div>
       <div class="container-site relative">
         <div class="reveal flex items-end justify-between mb-8 gap-4">
           <div>
             <p class="font-label-md text-dark-teal dark:text-light-teal mb-2">BERITA</p>
-            <h2 class="font-headline-lg text-deep-navy dark:text-ice-white">Kabar Sekolah</h2>
+            <h2 class="font-headline-lg text-deep-navy dark:text-midnight-text">Kabar Sekolah</h2>
           </div>
           <div class="flex items-center gap-2">
             <button v-if="artikels.length" class="btn-secondary !px-2.5" aria-label="Geser ke kiri" @click="scrollNews(-1)">
@@ -368,15 +310,15 @@
             <div class="p-5">
               <div class="flex items-center gap-2 mb-2">
                 <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ a.kategori }}</span>
-                <span class="font-label-sm text-outline dark:text-ice-white/40">{{ tgl(a.publishedAt) }}</span>
+                <span class="font-label-sm text-outline dark:text-midnight-text/40">{{ tgl(a.publishedAt) }}</span>
               </div>
-              <h3 class="font-title-lg text-deep-navy dark:text-ice-white line-clamp-2 mb-2 group-hover:text-dark-teal dark:group-hover:text-light-teal transition-colors">{{ a.judul }}</h3>
-              <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm line-clamp-2">{{ a.isi }}</p>
+              <h3 class="font-title-lg text-deep-navy dark:text-midnight-text line-clamp-2 mb-2 group-hover:text-dark-teal dark:group-hover:text-light-teal transition-colors">{{ a.judul }}</h3>
+              <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm line-clamp-2">{{ a.isi }}</p>
             </div>
           </router-link>
         </div>
 
-        <div v-else class="reveal text-center py-14 text-on-surface-variant dark:text-ice-white/60">
+        <div v-else class="reveal text-center py-14 text-on-surface-variant dark:text-midnight-muted">
           <span class="material-symbols-outlined text-5xl text-outline-variant dark:text-white/20 block mb-2">newspaper</span>
           Belum ada berita yang diterbitkan.
         </div>
@@ -384,11 +326,11 @@
     </section>
 
     <!-- FAQ -->
-    <section class="py-16 md:py-20 bg-background dark:bg-deep-navy">
+    <section class="py-16 md:py-20 bg-background dark:bg-midnight">
       <div class="container-site max-w-3xl">
         <div class="reveal text-center mb-10">
           <p class="font-label-md text-dark-teal dark:text-light-teal mb-2">FAQ</p>
-          <h2 class="font-headline-lg text-deep-navy dark:text-ice-white">Pertanyaan yang Sering Diajukan</h2>
+          <h2 class="font-headline-lg text-deep-navy dark:text-midnight-text">Pertanyaan yang Sering Diajukan</h2>
         </div>
         <div class="space-y-3">
           <div v-for="(q, i) in faqs" :key="i" class="card overflow-hidden">
@@ -398,15 +340,15 @@
               @click="toggleFaq(i)"
               :aria-expanded="faqOpen === i"
             >
-              <span class="font-title-lg text-[15px] text-deep-navy dark:text-ice-white">{{ q.q }}</span>
+              <span class="font-title-lg text-[15px] text-deep-navy dark:text-midnight-text">{{ q.q }}</span>
               <span
                 class="material-symbols-outlined shrink-0 transition-transform duration-300"
-                :class="faqOpen === i ? 'rotate-180 text-dark-teal dark:text-light-teal' : 'text-on-surface-variant dark:text-ice-white/60'"
+                :class="faqOpen === i ? 'rotate-180 text-dark-teal dark:text-light-teal' : 'text-on-surface-variant dark:text-midnight-muted'"
               >expand_more</span>
             </button>
             <transition name="faq">
               <div v-if="faqOpen === i" class="px-5 pb-4">
-                <p class="font-body-md text-on-surface-variant dark:text-ice-white/70">{{ q.a }}</p>
+                <p class="font-body-md text-on-surface-variant dark:text-midnight-muted">{{ q.a }}</p>
               </div>
             </transition>
           </div>
@@ -474,7 +416,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import api from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
 import { useThemeStore } from '../../stores/theme'
@@ -489,11 +431,7 @@ const artikels = ref([])
 const loading = ref(true)
 const scrollProgress = ref(0)
 const showTop = ref(false)
-const tiltCard = ref(null)
 const newsScroller = ref(null)
-const skor = ref(0)
-const allowTilt = ref(true)
-const typed = ref('')
 const statsNums = ref([0, 0, 0, 0])
 const statsBand = ref(null)
 const faqOpen = ref(-1)
@@ -503,19 +441,11 @@ const alurPaused = ref(false)
 let sectionObserver = null
 let revealObserver = null
 let statsObserver = null
-let skorRaf = 0
 let statsRaf = 0
-let twTimer = null
 let alurTimer = null
 let blobs = []
 let parallaxRaf = 0
 let reducedMotion = false
-
-const words = ['Nilai Akademik', 'Kehadiran', 'Catatan Sikap']
-
-const typeMinWidth = computed(() => Math.max(...words.map((w) => w.length)) + 'ch')
-
-const skorText = computed(() => skor.value.toFixed(1).replace('.', ','))
 
 const parallaxMouse = ref({ x: 0, y: 0 })
 
@@ -530,59 +460,6 @@ function onRootScroll() {
 
 function scrollNews(dir) {
   newsScroller.value?.scrollBy({ left: dir * 340, behavior: 'smooth' })
-}
-
-function onTilt(e) {
-  if (!allowTilt.value || !tiltCard.value) return
-  const rect = tiltCard.value.getBoundingClientRect()
-  const x = (e.clientX - rect.left) / rect.width - 0.5
-  const y = (e.clientY - rect.top) / rect.height - 0.5
-  tiltCard.value.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`
-}
-
-function resetTilt() {
-  if (tiltCard.value) tiltCard.value.style.transform = ''
-}
-
-function animateSkor() {
-  const target = 87.5
-  const start = performance.now()
-  const dur = 900
-  const step = (now) => {
-    const p = Math.min((now - start) / dur, 1)
-    const eased = 1 - Math.pow(1 - p, 3)
-    skor.value = target * eased
-    if (p < 1) skorRaf = requestAnimationFrame(step)
-  }
-  skorRaf = requestAnimationFrame(step)
-}
-
-function startTypewriter() {
-  let wi = 0
-  let ci = 0
-  let deleting = false
-  const tick = () => {
-    twTimer = null
-    const w = words[wi]
-    if (!deleting) {
-      ci++
-      typed.value = w.slice(0, ci)
-      twTimer = setTimeout(tick, ci >= w.length ? 1700 : 70)
-      if (ci >= w.length) deleting = true
-    } else {
-      ci--
-      typed.value = w.slice(0, ci)
-      if (ci <= 0) {
-        deleting = false
-        ci = 0
-        wi = (wi + 1) % words.length
-        twTimer = setTimeout(tick, 350)
-      } else {
-        twTimer = setTimeout(tick, 35)
-      }
-    }
-  }
-  tick()
 }
 
 function collectBlobs() {
@@ -691,23 +568,10 @@ const navLinks = [
   { id: 'berita', label: 'Berita' }
 ]
 
-const bars = [
-  { label: 'Nilai Akademik', value: '85', color: 'text-light-teal', bar: 'bg-light-teal', percent: '85%' },
-  { label: 'Kehadiran', value: '96%', color: 'text-light-teal', bar: 'bg-light-teal', percent: '96%' },
-  { label: 'Sikap (6 variabel)', value: '3,50', color: 'text-status-aman', bar: 'bg-status-aman', percent: '83%' }
-]
-
 const aspek = [
   { label: 'Nilai Akademik', icon: 'menu_book' },
   { label: 'Kehadiran', icon: 'how_to_reg' },
   { label: 'Catatan Sikap', icon: 'favorite' }
-]
-
-const status = [
-  { label: 'Baik / Aman', desc: 'Perkembangan berjalan lancar', dot: 'bg-status-aman', cls: 'bg-status-aman/10 border-status-aman/30' },
-  { label: 'Perlu Perhatian', desc: 'Hambatan kecil, perlu pendampingan', dot: 'bg-status-perhatian', cls: 'bg-status-perhatian/10 border-status-perhatian/30' },
-  { label: 'Berisiko', desc: 'Hambatan cukup besar, butuh intervensi', dot: 'bg-status-berisiko', cls: 'bg-status-berisiko/10 border-status-berisiko/30' },
-  { label: 'ABK', desc: 'Siswa berkebutuhan khusus', dot: 'bg-status-abk', cls: 'bg-status-abk/10 border-status-abk/30' }
 ]
 
 const fitur = [
@@ -832,16 +696,9 @@ function tgl(iso) {
 
 onMounted(async () => {
   reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reducedMotion || window.matchMedia('(pointer: coarse)').matches) {
-    allowTilt.value = false
-  }
   if (reducedMotion) {
-    skor.value = 87.5
-    typed.value = words[0]
     statsNums.value = stats.map((s) => s.value)
   } else {
-    animateSkor()
-    startTypewriter()
     collectBlobs()
     restartAlur()
   }
@@ -875,10 +732,8 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(skorRaf)
   cancelAnimationFrame(statsRaf)
   cancelAnimationFrame(parallaxRaf)
-  clearTimeout(twTimer)
   clearTimeout(alurTimer)
   scrollRoot.value?.removeEventListener('scroll', onRootScroll)
   sectionObserver?.disconnect()
@@ -888,6 +743,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.school-name {
+  filter: drop-shadow(0 2px 6px rgba(7, 25, 82, 0.95)) drop-shadow(0 0 16px rgba(7, 25, 82, 0.75));
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(26px);
@@ -918,42 +777,6 @@ onBeforeUnmount(() => {
   }
   50% {
     transform: translateY(-8px);
-  }
-}
-
-.grow-bar {
-  animation: growBar 1s ease-out both;
-}
-@keyframes growBar {
-  from {
-    width: 0;
-  }
-}
-
-.tilt-card {
-  transition: transform 0.15s ease-out;
-  will-change: transform;
-}
-
-.typewriter-text {
-  display: inline-block;
-  white-space: nowrap;
-}
-.type-cursor {
-  display: inline-block;
-  margin-left: 3px;
-  font-weight: 700;
-  color: #37b7c3;
-  animation: blink 1s steps(2) infinite;
-}
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
   }
 }
 
@@ -1031,16 +854,6 @@ onBeforeUnmount(() => {
   }
   .float {
     animation: none;
-  }
-  .grow-bar {
-    animation: none;
-  }
-  .tilt-card {
-    transition: none;
-  }
-  .type-cursor {
-    animation: none;
-    opacity: 0;
   }
   .blob-parallax {
     transform: none !important;

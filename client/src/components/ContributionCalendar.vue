@@ -1,7 +1,7 @@
 <template>
   <div class="card p-6 w-full">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <h2 class="font-title-lg text-deep-navy dark:text-ice-white">{{ title }}</h2>
+      <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">{{ title }}</h2>
       <div class="flex items-center gap-1">
         <button class="icon-btn" @click="shift(-1)" aria-label="Bulan sebelumnya">
           <span class="material-symbols-outlined">chevron_left</span>
@@ -18,15 +18,15 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-7 gap-1 text-center font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">
+    <div class="grid grid-cols-7 gap-1 text-center font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1 md:mb-2">
       <div v-for="d in hariSingkat" :key="d">{{ d }}</div>
     </div>
 
-    <div class="grid grid-cols-7 gap-1">
+    <div class="grid grid-cols-7 gap-1.5 auto-rows-fr flex-1">
       <div
         v-for="slot in grid"
         :key="slot.key"
-        class="min-h-[38px] h-11 rounded-md flex items-center justify-center cursor-default transition-colors"
+        class="min-h-[44px] h-full rounded-md flex items-center justify-center cursor-default transition-colors"
         :class="slot.cell ? slot.cell.cls + ' cursor-pointer hover:brightness-110' : 'bg-surface-variant/60 dark:bg-white/5'"
         :title="slot.cell?.tip || ''"
         @click="slot.cell && $emit('click-day', slot.date, slot.cell.info)"
@@ -34,15 +34,15 @@
         <span
           v-if="slot.date"
           class="font-label-sm"
-          :class="slot.cell ? (slot.cell.textCls || 'text-white') : 'text-on-surface-variant/50 dark:text-ice-white/30'"
+          :class="slot.cell ? (slot.cell.textCls || 'text-white') : 'text-on-surface-variant/50 dark:text-midnight-text/30'"
         >{{ slot.date.getDate() }}</span>
       </div>
     </div>
 
-    <div v-if="legend.length" class="flex flex-wrap gap-4 mt-4">
+    <div v-if="legend.length" class="flex flex-wrap gap-4 pt-4">
       <div v-for="l in legend" :key="l.label" class="flex items-center gap-2">
         <span class="w-3 h-3 rounded-sm" :class="l.cls"></span>
-        <span class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ l.label }}</span>
+        <span class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ l.label }}</span>
       </div>
     </div>
   </div>

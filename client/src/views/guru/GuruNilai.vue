@@ -5,11 +5,11 @@
       <p class="page-subtitle">Masukkan nilai siswa dan kirim notifikasi ke orang tua</p>
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-6">
+    <div class="grid lg:grid-cols-3 gap-6 items-stretch">
       <!-- Form -->
-      <div class="card p-6 lg:col-span-1 h-fit">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Form Nilai</h2>
-        <form @submit.prevent="siapkan" class="space-y-4">
+      <div class="card p-6 lg:col-span-1 flex flex-col h-full">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4 lg:mb-5">Form Nilai</h2>
+        <form @submit.prevent="siapkan" class="flex flex-1 flex-col space-y-4 lg:space-y-5">
           <div>
             <label class="label">Mata Pelajaran</label>
             <select v-model="form.mapelId" class="input" required>
@@ -27,22 +27,20 @@
           </div>
           <div>
             <label class="label">Nilai Awal (untuk semua siswa)</label>
-            <input
+            <NumberInput
               v-model="form.defaultNilai"
-              type="number"
               min="0"
               max="100"
-              class="input"
               placeholder="opsional"
               @change="form.defaultNilai = clampNilai(form.defaultNilai)"
             />
-            <p class="font-label-sm text-outline dark:text-ice-white/40 mt-1">Nilai 0-100. Kosongkan pada baris siswa yang belum dinilai.</p>
+            <p class="font-label-sm text-outline dark:text-midnight-text/40 mt-1">Nilai 0-100. Kosongkan pada baris siswa yang belum dinilai.</p>
           </div>
           <div class="flex items-center gap-2">
             <input id="kirimWA" v-model="form.kirimWA" type="checkbox" class="accent-dark-teal" />
-            <label for="kirimWA" class="font-label-md text-on-surface-variant dark:text-ice-white/60">Kirim WhatsApp ke orang tua</label>
+            <label for="kirimWA" class="font-label-md text-on-surface-variant dark:text-midnight-muted">Kirim WhatsApp ke orang tua</label>
           </div>
-          <button class="btn-primary w-full">
+          <button class="btn-primary w-full mt-auto">
             <span class="material-symbols-outlined text-[18px]">playlist_add_check</span>
             Siapkan Daftar Nilai
           </button>
@@ -60,10 +58,10 @@
         </div>
 
         <div v-else class="card overflow-hidden">
-          <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
+          <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
             <div>
-              <h2 class="font-title-lg text-deep-navy dark:text-ice-white">{{ form.judul }}</h2>
-              <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ mapelNama }} &middot; {{ formatTanggal(form.tanggal) }}</p>
+              <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">{{ form.judul }}</h2>
+              <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ mapelNama }} &middot; {{ formatTanggal(form.tanggal) }}</p>
             </div>
             <button class="btn-secondary" :disabled="saving" @click="simpan">
               <span v-if="saving" class="w-4 h-4 border-2 border-dark-teal border-t-transparent rounded-full animate-spin"></span>
@@ -84,15 +82,14 @@
               <tbody>
                 <tr v-for="(row, index) in rows" :key="row.siswa.id">
                   <td>{{ row.siswa.nomorAbsen }}</td>
-                  <td class="font-label-md text-deep-navy dark:text-ice-white">{{ row.siswa.nama }}</td>
+                  <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ row.siswa.nama }}</td>
                   <td>
-                    <input
+                    <NumberInput
                       :ref="(el) => (inputRefs[index] = el)"
                       v-model="row.nilai"
-                      type="number"
                       min="0"
                       max="100"
-                      class="input !py-1.5 text-center"
+                      class="!py-1.5 text-center"
                       :disabled="row.status === 'ok'"
                       @change="row.nilai = clampNilai(row.nilai)"
                       @keydown.enter.prevent="fokusBerikutnya(index)"
@@ -100,14 +97,14 @@
                   </td>
                   <td>
                     <span v-if="row.status === 'ok'" class="badge bg-status-aman/15 text-status-aman">Tersimpan</span>
-                    <span v-else-if="row.nilai === '' || row.nilai === null" class="font-label-sm text-outline dark:text-ice-white/40">Dilewati</span>
+                    <span v-else-if="row.nilai === '' || row.nilai === null" class="font-label-sm text-outline dark:text-midnight-text/40">Dilewati</span>
                     <span v-else class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">Siap</span>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div v-if="progress.berhasil > 0" class="px-5 py-3 bg-status-aman/10 font-label-sm text-status-aman border-t border-surface-variant dark:border-white/10">
+          <div v-if="progress.berhasil > 0" class="px-5 py-3 bg-status-aman/10 font-label-sm text-status-aman border-t border-surface-variant dark:border-midnight-border">
             {{ progress.berhasil }} nilai berhasil disimpan.
             <span v-if="progress.gagal">, {{ progress.gagal }} gagal.</span>
           </div>
@@ -124,6 +121,7 @@ import { useGuruKelas } from '../../composables/useGuruKelas'
 import { useToastStore } from '../../stores/toast'
 import { formatTanggal } from '../../utils/format'
 import EmptyState from '../../components/EmptyState.vue'
+import NumberInput from '../../components/NumberInput.vue'
 
 const { params } = useGuruKelas()
 const toast = useToastStore()

@@ -22,8 +22,8 @@
       </div>
 
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Siswa Kelas {{ kelas.nama }}</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Siswa Kelas {{ kelas.nama }}</h2>
           <button class="btn-secondary" :disabled="!data.list.length" @click="exportData">
             <span class="material-symbols-outlined text-[18px]">download</span>
             Ekspor CSV
@@ -48,7 +48,7 @@
               <tr v-for="item in data.list" :key="item.siswa.id">
                 <td>{{ item.siswa.nomorAbsen }}</td>
                 <td>{{ item.siswa.nisn }}</td>
-                <td class="font-label-md text-deep-navy dark:text-ice-white">
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">
                   <span class="inline-flex items-center gap-2">
                     {{ item.siswa.nama }}
                     <span v-if="item.siswa.statusABK" class="badge bg-status-abk/15 text-status-abk dark:bg-status-abk/20">ABK</span>
@@ -63,7 +63,7 @@
                   <span v-else>-</span>
                 </td>
                 <td><StatusBadge :kode="item.skor.kategori.kode" :provisional="item.skor.provisional" /></td>
-                <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.mapelTerlemah || '-' }}</td>
+                <td class="text-on-surface-variant dark:text-midnight-muted">{{ item.mapelTerlemah || '-' }}</td>
                 <td>
                   <div class="flex items-center justify-end gap-1">
                     <router-link :to="`/kepsek/rapor/${item.siswa.id}?from=/kepsek/rekap/${route.params.kelasId}`" class="btn-ghost !px-2" aria-label="Cetak rapor">
@@ -76,7 +76,7 @@
                 </td>
               </tr>
               <tr v-if="!data.list.length">
-                <td :colspan="VARIABEL.length + 8" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Belum ada siswa di kelas ini</td>
+                <td :colspan="VARIABEL.length + 8" class="text-center text-on-surface-variant dark:text-midnight-muted py-8">Belum ada siswa di kelas ini</td>
               </tr>
             </tbody>
           </table>

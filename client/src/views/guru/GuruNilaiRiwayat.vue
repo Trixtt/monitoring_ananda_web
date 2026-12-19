@@ -5,21 +5,21 @@
       <p class="page-subtitle">Lihat nilai yang sudah diinput per mata pelajaran dan per jenis penilaian</p>
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-6">
+    <div class="grid lg:grid-cols-3 gap-6 items-stretch">
       <!-- Daftar mapel -->
-      <aside class="card overflow-hidden h-fit lg:col-span-1 lg:sticky lg:top-24 lg:self-start">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Mata Pelajaran</h2>
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Pilih mapel untuk melihat riwayat</p>
+      <aside class="card overflow-hidden lg:col-span-1 flex flex-col h-full">
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Mata Pelajaran</h2>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">Pilih mapel untuk melihat riwayat ({{ mapels.length }} mapel).</p>
         </div>
-        <div class="p-3 space-y-1 max-h-[420px] lg:max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-thin">
+        <div class="p-3 space-y-1 flex-1 max-h-[420px] lg:max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-thin">
           <button
             v-for="m in mapels"
             :key="m.id"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-md transition-all active:scale-[0.98]"
             :class="selectedMapel === m.id
               ? 'bg-gradient-to-r from-dark-teal to-light-teal text-white shadow-card'
-              : 'text-on-surface-variant dark:text-ice-white/70 hover:bg-surface-container-low dark:hover:bg-white/10'"
+              : 'text-on-surface-variant dark:text-midnight-muted hover:bg-surface-container-low dark:hover:bg-white/10'"
             @click="pilihMapel(m.id)"
           >
             <span class="material-symbols-outlined text-[20px]">menu_book</span>
@@ -27,12 +27,12 @@
             <span
               v-if="selectedMapel === m.id"
               class="ml-auto font-label-sm"
-              :class="selectedMapel === m.id ? 'text-white/80' : 'text-outline dark:text-ice-white/40'"
+              :class="selectedMapel === m.id ? 'text-white/80' : 'text-outline dark:text-midnight-text/40'"
             >
               {{ groups.length }}
             </span>
           </button>
-          <div v-if="!mapels.length" class="px-3 py-6 text-center font-body-md text-on-surface-variant dark:text-ice-white/60">
+          <div v-if="!mapels.length" class="px-3 py-6 text-center font-body-md text-on-surface-variant dark:text-midnight-muted">
             Memuat mapel...
           </div>
         </div>
@@ -64,13 +64,13 @@
         <template v-else>
           <div class="card px-5 py-4 animate-fade-up">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-title-lg text-deep-navy dark:text-ice-white">{{ mapelNama }}</h2>
+              <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">{{ mapelNama }}</h2>
               <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ groups.length }} penilaian</span>
             </div>
           </div>
 
           <div class="card px-5 py-4 animate-fade-up" style="animation-delay: 80ms">
-            <label class="block font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-2" for="pilih-penilaian">
+            <label class="block font-label-sm text-on-surface-variant dark:text-midnight-muted mb-2" for="pilih-penilaian">
               Jenis Penilaian
             </label>
             <select v-model="selectedGroupIndex" id="pilih-penilaian" class="input">
@@ -82,10 +82,10 @@
 
           <transition name="swap" mode="out-in">
             <div v-if="activeGroup" :key="selectedGroupIndex" class="card overflow-hidden">
-              <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-title-lg text-deep-navy dark:text-ice-white">{{ activeGroup.judul }}</h3>
-                  <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ formatTanggal(activeGroup.tanggal) }}</p>
+                  <h3 class="font-title-lg text-deep-navy dark:text-midnight-text">{{ activeGroup.judul }}</h3>
+                  <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ formatTanggal(activeGroup.tanggal) }}</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="badge bg-status-aman/15 text-status-aman">{{ activeGroup.rows.filter((r) => r.nilai !== null).length }}/{{ activeGroup.rows.length }} dinilai</span>
@@ -107,10 +107,10 @@
                   <tbody>
                     <tr v-for="row in activeGroup.rows" :key="row.siswa.id">
                       <td>{{ row.siswa.nomorAbsen }}</td>
-                      <td class="font-label-md text-deep-navy dark:text-ice-white">{{ row.siswa.nama }}</td>
+                      <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ row.siswa.nama }}</td>
                       <td>
                         <span v-if="row.nilai !== null" class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ formatNilai(row.nilai) }}</span>
-                        <span v-else class="font-label-sm text-outline dark:text-ice-white/40">-</span>
+                        <span v-else class="font-label-sm text-outline dark:text-midnight-text/40">-</span>
                       </td>
                     </tr>
                   </tbody>
@@ -229,6 +229,6 @@ onMounted(async () => {
   background-color: #ecf5f7;
 }
 .dark .table-scroll thead th {
-  background-color: #0d2357;
+  background-color: #2b2b2b;
 }
 </style>

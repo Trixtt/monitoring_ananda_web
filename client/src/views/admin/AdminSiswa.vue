@@ -52,14 +52,14 @@
           <tbody>
             <tr v-for="s in list" :key="s.id">
               <td>{{ s.nisn }}</td>
-              <td class="font-label-md text-deep-navy dark:text-ice-white">{{ s.nama }}</td>
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ s.nama }}</td>
               <td>{{ s.jenisKelamin }}</td>
               <td>{{ s.kelas?.nama || '-' }}</td>
               <td>{{ s.nomorAbsen }}</td>
               <td>{{ s.tahunAjaran?.nama || '-' }}</td>
               <td>
                 <span v-if="s.statusABK" class="badge bg-status-abk/15 text-status-abk">ABK</span>
-                <span v-else class="font-label-sm text-outline dark:text-ice-white/40">Tidak</span>
+                <span v-else class="font-label-sm text-outline dark:text-midnight-text/40">Tidak</span>
               </td>
               <td class="whitespace-nowrap">
                 <button class="btn-ghost !px-2" @click="openForm(s)" aria-label="Edit">
@@ -120,16 +120,16 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="label">Nomor Absen</label>
-            <input v-model="form.nomorAbsen" type="number" min="1" class="input" />
+            <NumberInput v-model="form.nomorAbsen" min="1" />
           </div>
           <div>
             <label class="label">Tahun Angkatan</label>
-            <input v-model="form.tahunAngkatan" type="number" class="input" placeholder="2025" />
+            <NumberInput v-model="form.tahunAngkatan" placeholder="2025" />
           </div>
         </div>
         <div class="flex items-center gap-2">
           <input id="abk" v-model="form.statusABK" type="checkbox" class="accent-dark-teal" />
-          <label for="abk" class="font-label-md text-on-surface-variant dark:text-ice-white/60">Status ABK</label>
+          <label for="abk" class="font-label-md text-on-surface-variant dark:text-midnight-muted">Status ABK</label>
         </div>
         <div v-if="form.statusABK">
           <label class="label">Catatan ABK</label>
@@ -165,6 +165,7 @@ import EmptyState from '../../components/EmptyState.vue'
 import ModalDialog from '../../components/ModalDialog.vue'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import PaginationBar from '../../components/PaginationBar.vue'
+import NumberInput from '../../components/NumberInput.vue'
 import { exportCsv } from '../../utils/exportCsv'
 
 const toast = useToastStore()

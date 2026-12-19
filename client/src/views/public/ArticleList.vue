@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-background dark:bg-deep-navy">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-midnight">
     <header class="bg-deep-navy text-white shadow-sm">
       <div class="container-site flex items-center justify-between h-16">
         <router-link to="/" class="flex items-center gap-2.5">
@@ -48,25 +48,25 @@
         <div v-for="i in 6" :key="i" class="card h-72 animate-pulse bg-surface-container-low dark:bg-white/5 dark:bg-white/5"></div>
       </div>
 
-      <div v-else-if="list.length" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-else-if="list.length" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         <router-link
           v-for="a in list"
           :key="a.id"
           :to="`/artikel/${a.id}`"
-          class="card card-hover overflow-hidden group"
+          class="card card-hover overflow-hidden group flex flex-col h-full"
         >
           <div class="h-40 bg-surface-container dark:bg-white/5 dark:bg-white/5 overflow-hidden" :class="!a.gambar && 'flex items-center justify-center'">
             <img v-if="a.gambar" :src="a.gambar" :alt="a.judul" width="400" height="160" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             <span v-else class="material-symbols-outlined text-5xl text-outline-variant dark:text-white/20">image</span>
           </div>
-          <div class="p-5">
-            <div class="flex items-center gap-2 mb-2">
+          <div class="p-5 flex flex-1 flex-col">
+            <div class="flex items-center gap-2 mb-2 md:mb-3">
               <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ a.kategori }}</span>
-              <span class="font-label-sm text-outline dark:text-ice-white/40">{{ tgl(a.publishedAt) }}</span>
+              <span class="font-label-sm text-outline dark:text-midnight-text/40">{{ tgl(a.publishedAt) }}</span>
             </div>
-            <h3 class="font-title-lg text-deep-navy dark:text-ice-white line-clamp-2 mb-2 group-hover:text-dark-teal dark:group-hover:text-light-teal transition-colors">{{ a.judul }}</h3>
-            <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm line-clamp-2">{{ a.isi }}</p>
-            <p class="font-label-sm text-outline dark:text-ice-white/40 mt-3">Oleh: {{ a.author?.name || 'Admin' }}</p>
+            <h3 class="font-title-lg text-deep-navy dark:text-midnight-text line-clamp-2 mb-2 group-hover:text-dark-teal dark:group-hover:text-light-teal transition-colors">{{ a.judul }}</h3>
+            <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm line-clamp-2">{{ a.isi }}</p>
+            <p class="font-label-sm text-outline dark:text-midnight-text/40 mt-auto pt-3 md:pt-4">Oleh: {{ a.author?.name || 'Admin' }}</p>
           </div>
         </router-link>
       </div>
@@ -82,7 +82,7 @@
         <button class="btn-secondary" :disabled="page <= 1" @click="load(page - 1)">
           <span class="material-symbols-outlined text-[18px]">chevron_left</span>
         </button>
-        <span class="font-label-md text-on-surface-variant dark:text-ice-white/60 px-2">Halaman {{ page }} dari {{ totalPages }}</span>
+        <span class="font-label-md text-on-surface-variant dark:text-midnight-muted px-2">Halaman {{ page }} dari {{ totalPages }}</span>
         <button class="btn-secondary" :disabled="page >= totalPages" @click="load(page + 1)">
           <span class="material-symbols-outlined text-[18px]">chevron_right</span>
         </button>

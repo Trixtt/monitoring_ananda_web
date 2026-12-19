@@ -25,8 +25,8 @@
     <!-- Error -->
     <div v-else-if="error" class="card p-8 text-center">
       <span class="material-symbols-outlined text-5xl text-error block mb-3">error</span>
-      <p class="font-title-lg text-deep-navy dark:text-ice-white mb-1">{{ error }}</p>
-      <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-5">Laporan mungkin telah dihapus atau tautan tidak valid.</p>
+      <p class="font-title-lg text-deep-navy dark:text-midnight-text mb-1">{{ error }}</p>
+      <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-5">Laporan mungkin telah dihapus atau tautan tidak valid.</p>
       <router-link to="/kepsek/laporan" class="btn-primary mx-auto">
         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
         Kembali ke Laporan
@@ -430,7 +430,7 @@ watch(
 
 <style scoped>
 .doc-backdrop {
-  @apply rounded-xl border border-surface-variant/70 dark:border-white/10 bg-surface-container-low dark:bg-white/5 p-4 md:p-8 overflow-x-auto;
+  @apply rounded-xl border border-surface-variant/70 dark:border-midnight-border bg-surface-container-low dark:bg-white/5 p-4 md:p-8 overflow-x-auto;
 }
 
 .doc-sheet {
@@ -443,7 +443,7 @@ watch(
   font-size: 11pt;
   line-height: 1.45;
   padding: 14mm 16mm;
-  box-shadow: 0 16px 40px -12px rgba(7, 25, 82, 0.22);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.22);
 }
 
 /* Kop surat */

@@ -45,9 +45,9 @@
           </thead>
           <tbody>
             <tr v-for="u in list" :key="u.id">
-              <td class="font-label-md text-deep-navy dark:text-ice-white">
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">
                 {{ u.name }}
-                <p v-if="u.siswa || u.kelas" class="font-label-sm text-outline dark:text-ice-white/40 font-normal">{{ u.siswa || u.kelas }}</p>
+                <p v-if="u.siswa || u.kelas" class="font-label-sm text-outline dark:text-midnight-text/40 font-normal">{{ u.siswa || u.kelas }}</p>
               </td>
               <td>{{ u.username }}</td>
               <td>
@@ -55,7 +55,7 @@
               </td>
               <td>{{ u.phone || '-' }}</td>
               <td>
-                <button class="badge" :class="u.active ? 'bg-status-aman/15 text-status-aman' : 'bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-ice-white/60'" @click="toggleAktif(u)">
+                <button class="badge" :class="u.active ? 'bg-status-aman/15 text-status-aman' : 'bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-midnight-muted'" @click="toggleAktif(u)">
                   {{ u.active ? 'Aktif' : 'Nonaktif' }}
                 </button>
               </td>
@@ -102,7 +102,7 @@
           <div>
             <label class="label">{{ form.id ? '' : 'Password Awal (opsional)' }}</label>
             <input v-if="!form.id" v-model="form.password" class="input" placeholder="kosongkan = dibuat otomatis" autocomplete="new-password" />
-            <p v-else class="font-label-sm text-outline dark:text-ice-white/40 pt-2">Gunakan tombol reset password</p>
+            <p v-else class="font-label-sm text-outline dark:text-midnight-text/40 pt-2">Gunakan tombol reset password</p>
           </div>
         </div>
 
@@ -131,7 +131,7 @@
             <option :value="null">Pilih siswa</option>
             <option v-for="s in siswaList" :key="s.id" :value="s.id">{{ s.nama }} — {{ s.kelas?.nama }}</option>
           </select>
-          <div v-if="form.siswaId" class="mt-3 rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/50 dark:border-white/10 p-3 space-y-1 font-label-sm text-on-surface-variant dark:text-ice-white/70">
+          <div v-if="form.siswaId" class="mt-3 rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/50 dark:border-midnight-border p-3 space-y-1 font-label-sm text-on-surface-variant dark:text-midnight-muted">
             <p><span class="text-dark-teal dark:text-light-teal font-label-md">Username:</span> {{ form.username }}</p>
             <p><span class="text-dark-teal dark:text-light-teal font-label-md">Password:</span> dibuat otomatis saat akun disimpan dan ditampilkan sekali.</p>
           </div>
@@ -159,22 +159,22 @@
     />
 
     <ModalDialog v-if="resetResult" :title="resetResult.title" @close="resetResult = null">
-      <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-4">
-        Password akun <span class="font-label-md text-deep-navy dark:text-ice-white">{{ resetResult.username }}</span>
+      <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-4">
+        Password akun <span class="font-label-md text-deep-navy dark:text-midnight-text">{{ resetResult.username }}</span>
         {{ resetResult.title === 'Akun Dibuat' ? 'berhasil dibuat.' : 'telah direset.' }}
         Sampaikan password ini secara langsung kepada pengguna; password hanya ditampilkan sekali.
       </p>
-      <div class="flex items-center justify-between gap-3 rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/50 dark:border-white/10 p-4">
+      <div class="flex items-center justify-between gap-3 rounded-lg bg-ice-white dark:bg-white/5 border border-light-teal/50 dark:border-midnight-border p-4">
         <div>
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Password Sementara</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white tracking-widest">{{ resetResult.passwordBaru }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Password Sementara</p>
+          <p class="font-headline-md text-deep-navy dark:text-midnight-text tracking-widest">{{ resetResult.passwordBaru }}</p>
         </div>
         <button class="btn-secondary" @click="salinPassword">
           <span class="material-symbols-outlined text-[18px]">content_copy</span>
           Salin
         </button>
       </div>
-      <p class="font-label-sm text-outline dark:text-ice-white/50 mt-3">Pengguna wajib mengganti password saat pertama kali masuk.</p>
+      <p class="font-label-sm text-outline dark:text-midnight-text/50 mt-3">Pengguna wajib mengganti password saat pertama kali masuk.</p>
       <div class="flex justify-end gap-3 pt-5">
         <button class="btn-primary" @click="resetResult = null">Selesai</button>
       </div>

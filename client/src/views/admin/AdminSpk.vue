@@ -7,23 +7,22 @@
 
     <div v-if="loading"><LoadingState /></div>
 
-    <form v-else @submit.prevent="save" class="grid md:grid-cols-2 gap-6 items-start">
-      <div class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Bobot Kriteria</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-4">
-          Jumlah bobot harus 100%. Nilai bawaan adalah 4:4:5 (tampilan dibulatkan menjadi 31%, 31%, 38%;
-          perhitungan backend memakai 4/13, 4/13, 5/13).
+    <form v-else @submit.prevent="save" class="grid md:grid-cols-2 gap-6 items-stretch">
+      <div class="card p-6 flex flex-col h-full min-w-0">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Bobot Kriteria</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-4">
+          Jumlah bobot harus 100%. Nilai bawaan adalah 4:4:5.
         </p>
-        <div class="space-y-4">
+        <div class="flex flex-1 flex-col space-y-4 lg:space-y-5">
           <div v-for="b in bobotFields" :key="b.key">
             <div class="flex justify-between font-label-md mb-1">
-              <span class="text-on-surface-variant dark:text-ice-white/60">{{ b.label }}</span>
-              <span class="text-deep-navy dark:text-ice-white">{{ b.value }}%</span>
+              <span class="text-on-surface-variant dark:text-midnight-muted">{{ b.label }}</span>
+              <span class="text-deep-navy dark:text-midnight-text">{{ b.value }}%</span>
             </div>
             <input :value="b.value" type="range" min="0" max="100" step="1" class="w-full accent-dark-teal" :aria-label="`Bobot ${b.label}`" @input="setBobot(b.key, $event)" />
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">
               Skala bobot:
-              <span class="font-label-md text-deep-navy dark:text-ice-white">{{ b.mentah }}/{{ b.proporsi }}</span>
+              <span class="font-label-md text-deep-navy dark:text-midnight-text">{{ b.mentah }}/{{ b.proporsi }}</span>
               <span class="ml-1">(bobot mentah / proporsi, total mentah 13)</span>
             </p>
           </div>
@@ -31,67 +30,74 @@
             <span>Total Bobot</span>
             <span>{{ total }}%</span>
           </div>
-          <button type="button" class="btn-secondary w-full" :disabled="saving || resetting" @click="resetBobot">
+          <button type="button" class="btn-secondary w-full mt-auto" :disabled="saving || resetting" @click="resetBobot">
             <span class="material-symbols-outlined text-[18px]">restart_alt</span>
             Reset ke 4:4:5
           </button>
         </div>
       </div>
 
-      <div class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Interval Klasifikasi</h2>
-        <div class="space-y-4">
+      <div class="card p-6 flex flex-col h-full min-w-0">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Interval Klasifikasi</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-4">
+          Tentukan batas bawah tiap kondisi memakai skor 0–1. Skor di atas batas masuk ke kategori tersebut.
+        </p>
+        <div class="space-y-4 lg:space-y-5">
           <div>
             <label class="label">Batas Bawah "Baik / Aman"</label>
-            <input v-model.number="form.intervalBaikBawah" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.intervalBaikBawah" min="0" max="1" step="0.01" />
           </div>
           <div>
             <label class="label">Batas Bawah "Perlu Perhatian"</label>
-            <input v-model.number="form.intervalPerhatianBawah" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.intervalPerhatianBawah" min="0" max="1" step="0.01" />
           </div>
           <div>
             <label class="label">Batas Bawah "Berisiko"</label>
-            <input v-model.number="form.intervalBerisikoBawah" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.intervalBerisikoBawah" min="0" max="1" step="0.01" />
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-surface-container-low dark:bg-white/5 px-4 py-3 font-label-sm text-on-surface-variant dark:text-midnight-muted">
+            <span class="material-symbols-outlined text-[18px] text-dark-teal dark:text-light-teal shrink-0">info</span>
+            <span>Urutan batas: Baik/Aman &gt; Perlu Perhatian &gt; Berisiko. Nilai bawaan 0,67 / 0,34 / 0.</span>
           </div>
         </div>
       </div>
 
-      <div class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Ambang Rekomendasi</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-4">
+      <div class="card p-6 flex flex-col h-full min-w-0">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Ambang Rekomendasi</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-4">
           Skor di bawah ambang memicu rekomendasi untuk kriteria tersebut. Nilai bawaan:
           0,65 akademik, 0,65 sikap, dan 0,80 kehadiran.
         </p>
-        <div class="space-y-4">
+        <div class="space-y-4 lg:space-y-5">
           <div>
             <label class="label">Ambang Akademik</label>
-            <input v-model.number="form.ambangAkademik" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.ambangAkademik" min="0" max="1" step="0.01" />
           </div>
           <div>
             <label class="label">Ambang Sikap</label>
-            <input v-model.number="form.ambangSikap" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.ambangSikap" min="0" max="1" step="0.01" />
           </div>
           <div>
             <label class="label">Ambang Kehadiran</label>
-            <input v-model.number="form.ambangKehadiran" type="number" min="0" max="1" step="0.01" class="input" />
+            <NumberInput v-model.number="form.ambangKehadiran" min="0" max="1" step="0.01" />
           </div>
         </div>
       </div>
 
-      <div class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Aturan Mata Pelajaran</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-4">
+      <div class="card p-6 flex flex-col h-full min-w-0">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Aturan Mata Pelajaran</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-4">
           Memakai skala nilai 0–100. Rata-rata mapel di bawah KKM mendapat rekomendasi bimbingan;
           rata-rata yang mencapai ambang unggul mendapat rekomendasi pengayaan. Bawaan: KKM 70 dan unggul 85.
         </p>
-        <div class="space-y-4">
+        <div class="space-y-4 lg:space-y-5">
           <div>
             <label class="label">KKM Mata Pelajaran</label>
-            <input v-model.number="form.kkmMapel" type="number" min="0" max="100" step="1" class="input" />
+            <NumberInput v-model.number="form.kkmMapel" min="0" max="100" step="1" />
           </div>
           <div>
             <label class="label">Ambang Unggul Mata Pelajaran</label>
-            <input v-model.number="form.ambangUnggul" type="number" min="0" max="100" step="1" class="input" />
+            <NumberInput v-model.number="form.ambangUnggul" min="0" max="100" step="1" />
           </div>
         </div>
       </div>
@@ -118,6 +124,7 @@ import { ref, computed, onMounted } from 'vue'
 import api from '../../services/api'
 import { useToastStore } from '../../stores/toast'
 import LoadingState from '../../components/LoadingState.vue'
+import NumberInput from '../../components/NumberInput.vue'
 
 const toast = useToastStore()
 const loading = ref(true)

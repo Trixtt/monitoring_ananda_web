@@ -23,8 +23,8 @@
 
       <!-- Daftar siswa -->
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Daftar Siswa</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Daftar Siswa</h2>
           <router-link to="/guru/siswa" class="btn-ghost">
             Kelola
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -44,7 +44,7 @@
             <tbody>
               <tr v-for="item in data.list" :key="item.siswa.id" class="cursor-pointer" @click="$router.push(`/guru/siswa/${item.siswa.id}`)">
                 <td>{{ item.siswa.nomorAbsen }}</td>
-                <td class="font-label-md text-deep-navy dark:text-ice-white">
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">
                   <span class="inline-flex items-center gap-2">
                     {{ item.siswa.nama }}
                     <span v-if="item.siswa.statusABK" class="badge bg-status-abk/15 text-status-abk dark:bg-status-abk/20">ABK</span>
@@ -53,7 +53,7 @@
                 <td>{{ item.hasil.abk ? '-' : formatSkor(item.hasil.skor) }}</td>
                 <td><StatusBadge :kode="item.hasil.kategori.kode" :provisional="item.hasil.provisional" /></td>
                 <td>
-                  <span class="material-symbols-outlined text-on-surface-variant dark:text-ice-white/50">chevron_right</span>
+                  <span class="material-symbols-outlined text-on-surface-variant dark:text-midnight-text/50">chevron_right</span>
                 </td>
               </tr>
             </tbody>

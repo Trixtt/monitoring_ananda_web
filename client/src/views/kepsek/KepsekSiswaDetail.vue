@@ -25,36 +25,36 @@
     <template v-else-if="siswa">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="card p-5">
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Skor SPK</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? 'ABK' : formatSkor(skor.skor) }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Skor SPK</p>
+          <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ skor.abk ? 'ABK' : formatSkor(skor.skor) }}</p>
         </div>
         <div class="card p-5">
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Akademik</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : persen(skor.skorAkademik) }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Akademik</p>
+          <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ skor.abk ? '-' : persen(skor.skorAkademik) }}</p>
         </div>
         <div class="card p-5">
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Kehadiran</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : persen(skor.skorKehadiran) }}</p>
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Kehadiran</p>
+          <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ skor.abk ? '-' : persen(skor.skorKehadiran) }}</p>
         </div>
         <div class="card p-5">
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Sikap (rata-rata /4,00)</p>
-          <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ skor.abk ? '-' : formatRataSikap(skor.detail) }}</p>
-          <p v-if="!skor.abk && skor.detail?.predikatSikap" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Sikap (rata-rata /4,00)</p>
+          <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ skor.abk ? '-' : formatRataSikap(skor.detail) }}</p>
+          <p v-if="!skor.abk && skor.detail?.predikatSikap" class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
             {{ skor.detail.predikatSikap.kode }} &middot; {{ skor.detail.predikatSikap.label }}
           </p>
         </div>
       </div>
 
       <div class="card p-6 border-l-4 border-dark-teal">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-2">Rekomendasi</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-3">{{ rekomendasi?.pesan }}</p>
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-2">Rekomendasi</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-3">{{ rekomendasi?.pesan }}</p>
         <ul class="space-y-2">
           <li v-for="r in rekomendasi?.daftar" :key="r" class="flex items-start gap-2 font-body-md text-on-surface text-sm">
             <span class="material-symbols-outlined text-[18px] text-dark-teal mt-0.5">arrow_forward_ios</span>
             {{ r }}
           </li>
         </ul>
-        <p class="font-label-sm text-outline dark:text-ice-white/40 mt-4">Mapel terlemah: <span class="text-dark-teal font-label-md">{{ mapelTerlemah || '-' }}</span></p>
+        <p class="font-label-sm text-outline dark:text-midnight-text/40 mt-4">Mapel terlemah: <span class="text-dark-teal font-label-md">{{ mapelTerlemah || '-' }}</span></p>
       </div>
     </template>
 

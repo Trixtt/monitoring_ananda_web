@@ -7,8 +7,8 @@
       <span class="material-symbols-outlined" :class="[colorClass, iconSizeClass]">{{ icon }}</span>
     </span>
     <div class="min-w-0">
-      <p class="text-on-surface-variant dark:text-ice-white/60" :class="labelClass">{{ label }}</p>
-      <p class="text-deep-navy dark:text-ice-white leading-tight" :class="valueClass">{{ displayValue }}</p>
+      <p class="text-on-surface-variant dark:text-midnight-muted" :class="labelClass">{{ label }}</p>
+      <p class="text-deep-navy dark:text-midnight-text leading-tight" :class="valueClass">{{ displayValue }}</p>
     </div>
   </div>
 </template>

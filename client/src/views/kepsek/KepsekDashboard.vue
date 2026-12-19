@@ -26,43 +26,44 @@
         <StatCard compact label="ABK" :value="data.total.abk" icon="accessibility_new" tone="purple" />
       </div>
 
-      <div class="grid lg:grid-cols-3 gap-6">
-        <div class="card p-6 animate-fade-up" style="animation-delay: 100ms">
-          <div class="mb-5">
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Distribusi Kondisi</h2>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Sebaran kondisi seluruh siswa</p>
+      <div class="grid lg:grid-cols-3 gap-6 items-stretch">
+        <div class="card p-6 flex flex-col h-full min-w-0 animate-fade-up" style="animation-delay: 100ms">
+          <div class="mb-4">
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Distribusi Kondisi</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">Sebaran kondisi seluruh siswa</p>
           </div>
-          <DonutChart
-            v-if="data.total.siswa"
-            :segments="distribusi"
-            :total="data.total.siswa"
-            center-label="Siswa"
-          />
-          <p v-else class="font-body-md text-on-surface-variant dark:text-ice-white/60">Belum ada data siswa.</p>
+          <div v-if="data.total.siswa" class="flex flex-1 items-center justify-center">
+            <DonutChart
+              :segments="distribusi"
+              :total="data.total.siswa"
+              center-label="Siswa"
+            />
+          </div>
+          <p v-else class="font-body-md text-on-surface-variant dark:text-midnight-muted">Belum ada data siswa.</p>
         </div>
 
-        <div class="card p-6 lg:col-span-2 animate-fade-up" style="animation-delay: 150ms">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+        <div class="card p-6 lg:col-span-2 flex flex-col h-full min-w-0 animate-fade-up" style="animation-delay: 150ms">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Komposisi Kondisi per Kelas</h2>
-              <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Panjang bar menunjukkan jumlah siswa pada kelas</p>
+              <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Komposisi Kondisi per Kelas</h2>
+              <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">Panjang bar menunjukkan jumlah siswa pada kelas</p>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1.5">
-              <span v-for="seg in distribusi" :key="seg.key" class="inline-flex items-center gap-1.5 font-label-sm text-on-surface-variant dark:text-ice-white/60">
+              <span v-for="seg in distribusi" :key="seg.key" class="inline-flex items-center gap-1.5 font-label-sm text-on-surface-variant dark:text-midnight-muted">
                 <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: seg.color }"></span>
                 {{ seg.label }}
               </span>
             </div>
           </div>
-          <HorizontalBarChart :rows="kelasRows" />
+          <HorizontalBarChart class="flex-1" :rows="kelasRows" />
         </div>
       </div>
 
       <div class="card overflow-hidden animate-fade-up" style="animation-delay: 200ms">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
           <div>
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Rincian per Kelas</h2>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Jumlah siswa berdasarkan kondisi perkembangan</p>
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Rincian per Kelas</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">Jumlah siswa berdasarkan kondisi perkembangan</p>
           </div>
           <router-link to="/kepsek/laporan" class="btn-ghost">
             Detail
@@ -83,7 +84,7 @@
             </thead>
             <tbody>
               <tr v-for="k in data.perKelas" :key="k.kelas.id">
-                <td class="font-label-md text-deep-navy dark:text-ice-white">{{ k.kelas.nama }}</td>
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ k.kelas.nama }}</td>
                 <td>{{ k.kelas.waliKelas || '-' }}</td>
                 <td class="text-status-aman font-label-md">{{ k.aman }}</td>
                 <td class="text-yellow-700 font-label-md">{{ k.perhatian }}</td>

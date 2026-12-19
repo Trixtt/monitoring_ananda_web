@@ -17,26 +17,26 @@
         <StatCard compact label="Tahun Ajaran" :value="d.tahunAjaran" icon="calendar_month" tone="blue" />
       </div>
 
-      <div class="grid md:grid-cols-2 gap-6 animate-fade-up" style="animation-delay: 100ms">
-        <router-link to="/admin/akun" class="card p-6 hover:shadow-lift transition-shadow group">
-          <span class="material-symbols-outlined text-dark-teal block mb-3 text-3xl group-hover:text-light-teal transition-colors">manage_accounts</span>
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-1">Manajemen Akun</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm">Buat akun wali kelas, orang tua, dan reset password.</p>
+      <div class="grid md:grid-cols-2 gap-6 items-stretch animate-fade-up" style="animation-delay: 100ms">
+        <router-link to="/admin/akun" class="card p-6 flex flex-col h-full hover:shadow-lift transition-shadow group">
+          <span class="material-symbols-outlined text-dark-teal block mb-3 md:mb-4 text-3xl group-hover:text-light-teal transition-colors">manage_accounts</span>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-1 md:mb-2">Manajemen Akun</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">Buat akun wali kelas, orang tua, dan reset password.</p>
         </router-link>
-        <router-link to="/admin/spk" class="card p-6 hover:shadow-lift transition-shadow group">
-          <span class="material-symbols-outlined text-dark-teal block mb-3 text-3xl group-hover:text-light-teal transition-colors">tune</span>
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-1">Konfigurasi SPK</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm">Atur bobot akademik, kehadiran, sikap, dan interval klasifikasi.</p>
+        <router-link to="/admin/spk" class="card p-6 flex flex-col h-full hover:shadow-lift transition-shadow group">
+          <span class="material-symbols-outlined text-dark-teal block mb-3 md:mb-4 text-3xl group-hover:text-light-teal transition-colors">tune</span>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-1 md:mb-2">Konfigurasi SPK</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">Atur bobot akademik, kehadiran, sikap, dan interval klasifikasi.</p>
         </router-link>
-        <router-link to="/admin/siswa" class="card p-6 hover:shadow-lift transition-shadow group">
-          <span class="material-symbols-outlined text-dark-teal block mb-3 text-3xl group-hover:text-light-teal transition-colors">groups</span>
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-1">Data Siswa</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm">Kelola data induk siswa, kelas, dan tahun ajaran.</p>
+        <router-link to="/admin/siswa" class="card p-6 flex flex-col h-full hover:shadow-lift transition-shadow group">
+          <span class="material-symbols-outlined text-dark-teal block mb-3 md:mb-4 text-3xl group-hover:text-light-teal transition-colors">groups</span>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-1 md:mb-2">Data Siswa</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">Kelola data induk siswa, kelas, dan tahun ajaran.</p>
         </router-link>
-        <router-link to="/admin/artikel" class="card p-6 hover:shadow-lift transition-shadow group">
-          <span class="material-symbols-outlined text-dark-teal block mb-3 text-3xl group-hover:text-light-teal transition-colors">article</span>
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-1">Artikel & Berita</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm">Tulis dan terbitkan berita untuk halaman depan.</p>
+        <router-link to="/admin/artikel" class="card p-6 flex flex-col h-full hover:shadow-lift transition-shadow group">
+          <span class="material-symbols-outlined text-dark-teal block mb-3 md:mb-4 text-3xl group-hover:text-light-teal transition-colors">article</span>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-1 md:mb-2">Artikel & Berita</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm">Tulis dan terbitkan berita untuk halaman depan.</p>
         </router-link>
       </div>
     </div>

@@ -32,30 +32,30 @@
 
       <div v-if="selected" class="card p-5">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-title-md text-deep-navy dark:text-ice-white">{{ formatTanggal(selected.tanggal) }}</h2>
+          <h2 class="font-title-md text-deep-navy dark:text-midnight-text">{{ formatTanggal(selected.tanggal) }}</h2>
           <button class="icon-btn" @click="selected = null">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div v-for="st in ringkas" :key="st.key" class="p-3 rounded-lg bg-surface-container-low dark:bg-white/5">
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 capitalize">{{ st.label }}</p>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted capitalize">{{ st.label }}</p>
             <p class="font-headline-md" :class="st.color">{{ st.value }}</p>
           </div>
         </div>
 
         <div v-if="selected.daftar && selected.daftar.length" class="mt-4">
-          <h3 class="font-label-md text-on-surface-variant dark:text-ice-white/70 mb-2">Tidak Hadir</h3>
+          <h3 class="font-label-md text-on-surface-variant dark:text-midnight-muted mb-2">Tidak Hadir</h3>
           <ul class="space-y-2">
             <li
               v-for="s in selected.daftar"
               :key="s.id"
               class="flex flex-wrap items-center gap-2 rounded-lg bg-surface-container-low dark:bg-white/5 px-3 py-2"
             >
-              <span class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ s.nomorAbsen }}.</span>
-              <span class="font-label-md text-deep-navy dark:text-ice-white">{{ s.nama }}</span>
+              <span class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ s.nomorAbsen }}.</span>
+              <span class="font-label-md text-deep-navy dark:text-midnight-text">{{ s.nama }}</span>
               <span class="badge" :class="statusBadgeCls[s.status]">{{ statusLabel[s.status] || s.status }}</span>
-              <span v-if="s.keterangan" class="font-body-sm text-on-surface-variant/70 dark:text-ice-white/50 ml-auto text-right">{{ s.keterangan }}</span>
+              <span v-if="s.keterangan" class="font-body-sm text-on-surface-variant/70 dark:text-midnight-text/50 ml-auto text-right">{{ s.keterangan }}</span>
             </li>
           </ul>
         </div>

@@ -28,12 +28,12 @@
             </button>
           </div>
         </div>
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-1">{{ k.nama }}</h2>
-        <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mb-1">Tingkat {{ k.tingkat }}</p>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm mb-4">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-1">{{ k.nama }}</h2>
+        <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-1">Tingkat {{ k.tingkat }}</p>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm mb-4">
           Wali Kelas: {{ k.waliKelas || 'Belum ditentukan' }}
         </p>
-        <div class="flex items-center justify-between mt-auto pt-3 border-t border-surface-variant dark:border-white/10">
+        <div class="flex items-center justify-between mt-auto pt-3 border-t border-surface-variant dark:border-midnight-border">
           <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ k.siswaCount }} siswa</span>
         </div>
       </div>

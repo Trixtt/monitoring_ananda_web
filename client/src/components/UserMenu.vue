@@ -5,10 +5,10 @@
         {{ initials }}
       </span>
       <span class="hidden md:block text-left leading-tight min-w-0">
-        <span class="block font-label-sm text-on-surface dark:text-ice-white truncate max-w-[140px]">{{ auth.user?.name }}</span>
-        <span class="block text-[11px] text-on-surface-variant dark:text-ice-white/60">{{ roleLabel }}</span>
+        <span class="block font-label-sm text-on-surface dark:text-midnight-text truncate max-w-[140px]">{{ auth.user?.name }}</span>
+        <span class="block text-[11px] text-on-surface-variant dark:text-midnight-muted">{{ roleLabel }}</span>
       </span>
-      <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-ice-white/70">expand_more</span>
+      <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-midnight-muted">expand_more</span>
     </MenuButton>
 
     <transition
@@ -20,18 +20,18 @@
       leave-to-class="opacity-0 scale-95"
     >
       <MenuItems
-        class="absolute right-0 mt-2 w-60 origin-top-right rounded-xl bg-pure-white dark:bg-[#0d2357] border border-surface-variant dark:border-white/10 shadow-lift-md p-1.5 z-50 focus:outline-none"
+        class="absolute right-0 mt-2 w-60 origin-top-right rounded-xl bg-pure-white dark:bg-midnight-surface border border-surface-variant dark:border-midnight-border shadow-lift-md p-1.5 z-50 focus:outline-none"
       >
         <div class="px-3 py-2.5 mb-1 rounded-lg bg-surface-container-low dark:bg-white/5">
-          <p class="font-label-md text-on-surface dark:text-ice-white truncate">{{ auth.user?.name }}</p>
-          <p class="text-[12px] text-on-surface-variant dark:text-ice-white/60">{{ roleLabel }}</p>
+          <p class="font-label-md text-on-surface dark:text-midnight-text truncate">{{ auth.user?.name }}</p>
+          <p class="text-[12px] text-on-surface-variant dark:text-midnight-muted">{{ roleLabel }}</p>
         </div>
 
         <MenuItem v-slot="{ active }">
           <router-link
             to="/profile"
             :class="active ? 'bg-surface-container-low dark:bg-white/10' : ''"
-            class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label-md text-on-surface dark:text-ice-white transition-colors"
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-label-md text-on-surface dark:text-midnight-text transition-colors"
           >
             <span class="material-symbols-outlined text-[20px] text-dark-teal">person</span>
             Profil & Kata Sandi

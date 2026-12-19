@@ -4,7 +4,7 @@
       <span class="w-10 h-10 rounded-full bg-error-container dark:bg-error/20 text-on-error-container dark:text-red-200 flex items-center justify-center shrink-0">
         <span class="material-symbols-outlined" data-fill="true">warning</span>
       </span>
-      <p class="font-body-md text-on-surface dark:text-ice-white">{{ message }}</p>
+      <p class="font-body-md text-on-surface dark:text-midnight-text">{{ message }}</p>
     </div>
     <div class="flex justify-end gap-3">
       <button class="btn-secondary" @click="$emit('cancel')">Batal</button>

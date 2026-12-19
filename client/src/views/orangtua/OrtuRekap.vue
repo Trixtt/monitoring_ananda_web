@@ -18,37 +18,37 @@
       <!-- Rincian skor -->
       <div class="card p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Rincian Skor</h2>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Rincian Skor</h2>
           <div class="flex items-center gap-2">
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Skor SPK</p>
-            <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ data.skor.abk ? 'ABK' : formatSkor(data.skor.skor) }}</p>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">Skor SPK</p>
+            <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ data.skor.abk ? 'ABK' : formatSkor(data.skor.skor) }}</p>
             <StatusBadge :kode="data.skor.kategori.kode" />
           </div>
         </div>
         <div class="space-y-4">
           <div v-for="s in skorBars" :key="s.key">
             <div class="flex justify-between font-label-md mb-1">
-              <span class="text-on-surface-variant dark:text-ice-white/60">{{ s.label }}</span>
-              <span class="text-deep-navy dark:text-ice-white">{{ persen(s.value) }}</span>
+              <span class="text-on-surface-variant dark:text-midnight-muted">{{ s.label }}</span>
+              <span class="text-deep-navy dark:text-midnight-text">{{ persen(s.value) }}</span>
             </div>
             <div class="h-2.5 rounded-full bg-surface-variant dark:bg-white/10 overflow-hidden">
               <div class="h-full rounded-full" :class="s.color" :style="{ width: (s.value * 100).toFixed(1) + '%' }"></div>
             </div>
           </div>
         </div>
-        <p v-if="data.mapelTerlemah" class="mt-4 font-body-md text-on-surface-variant dark:text-ice-white/60">
+        <p v-if="data.mapelTerlemah" class="mt-4 font-body-md text-on-surface-variant dark:text-midnight-muted">
           Mapel terlemah: <span class="font-label-md text-status-berisiko">{{ data.mapelTerlemah }}</span>
         </p>
       </div>
 
       <!-- Rata-rata per mapel -->
       <div v-if="rekap.length" class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Rata-rata Nilai per Mapel</h2>
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Rata-rata Nilai per Mapel</h2>
         <div class="space-y-4">
           <div v-for="r in rekap" :key="r.mapel">
             <div class="flex justify-between font-label-md mb-1">
-              <span class="text-on-surface-variant dark:text-ice-white/60">{{ r.mapel }}</span>
-              <span class="text-deep-navy dark:text-ice-white">{{ r.rata }}</span>
+              <span class="text-on-surface-variant dark:text-midnight-muted">{{ r.mapel }}</span>
+              <span class="text-deep-navy dark:text-midnight-text">{{ r.rata }}</span>
             </div>
             <div class="h-2.5 rounded-full bg-surface-variant dark:bg-white/10 overflow-hidden">
               <div class="h-full rounded-full bg-dark-teal" :style="{ width: r.rata + '%' }"></div>
@@ -60,10 +60,10 @@
       <!-- Section Rekomendasi (di bawah semua rekap) -->
       <section v-if="data.rekomendasi" class="card p-6">
         <div class="mb-4">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Rekomendasi</h2>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mt-1">Saran tindak lanjut yang dapat dilakukan untuk mendukung perkembangan Ananda.</p>
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Rekomendasi</h2>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mt-1">Saran tindak lanjut yang dapat dilakukan untuk mendukung perkembangan Ananda.</p>
         </div>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-3">{{ data.rekomendasi.pesan }}</p>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-3">{{ data.rekomendasi.pesan }}</p>
         <ul class="space-y-2">
           <li v-for="r in data.rekomendasi.daftar" :key="r" class="flex items-start gap-2 font-body-md text-on-surface text-sm">
             <span class="material-symbols-outlined text-[18px] text-dark-teal mt-0.5">check_circle</span>

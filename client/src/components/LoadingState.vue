@@ -21,7 +21,7 @@
       <div class="skeleton h-10 w-28 rounded-xl ml-auto"></div>
     </div>
     <div class="card overflow-hidden">
-      <div class="p-4 border-b border-surface-variant/70 dark:border-white/10 flex gap-4">
+      <div class="p-4 border-b border-surface-variant/70 dark:border-midnight-border flex gap-4">
         <div v-for="i in 4" :key="i" class="skeleton h-4 rounded-full" :style="{ width: columnWidth(i) }"></div>
       </div>
       <div v-for="row in rows" :key="row" class="p-4 border-b border-surface-variant/50 dark:border-white/5 flex items-center gap-4 last:border-b-0">
@@ -73,7 +73,7 @@
       <span class="absolute inset-0 rounded-full border-[3px] border-dark-teal/20"></span>
       <span class="absolute inset-0 rounded-full border-[3px] border-dark-teal border-t-transparent animate-spin"></span>
     </div>
-    <p class="font-body-md text-on-surface-variant dark:text-ice-white/60">Memuat data...</p>
+    <p class="font-body-md text-on-surface-variant dark:text-midnight-muted">Memuat data...</p>
   </div>
 </template>
 

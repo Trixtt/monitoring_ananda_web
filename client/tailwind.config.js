@@ -9,6 +9,12 @@ export default {
         'dark-teal': '#088395',
         'light-teal': '#37B7C3',
         'ice-white': '#EBF4F6',
+        midnight: '#202020',
+        'midnight-chrome': '#1f1f1f',
+        'midnight-surface': '#2b2b2b',
+        'midnight-border': '#3b3b3b',
+        'midnight-text': '#f3f3f3',
+        'midnight-muted': '#c8c8c8',
         background: '#f2fbfd',
         'pure-white': '#FFFFFF',
         primary: '#006574',
@@ -85,9 +91,9 @@ export default {
         'display-hero': ['3.5rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }]
       },
       boxShadow: {
-        card: '0 1px 2px rgba(7, 25, 82, 0.06)',
-        lift: '0 8px 24px -8px rgba(7, 25, 82, 0.18)',
-        'lift-md': '0 16px 40px -12px rgba(7, 25, 82, 0.22)'
+        card: '0 1px 2px rgba(0, 0, 0, 0.06)',
+        lift: '0 8px 24px -8px rgba(0, 0, 0, 0.18)',
+        'lift-md': '0 16px 40px -12px rgba(0, 0, 0, 0.22)'
       },
       keyframes: {
         'fade-up': {

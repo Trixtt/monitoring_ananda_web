@@ -26,8 +26,8 @@
       </div>
 
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Daftar Kelas</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Daftar Kelas</h2>
         </div>
         <div class="table-shell">
           <table class="table-base">
@@ -44,14 +44,14 @@
             </thead>
             <tbody>
               <tr v-for="k in data.perKelas" :key="k.kelas.id" class="cursor-pointer" @click="$router.push(`/kepsek/rekap/${k.kelas.id}?tahun=${tahunAjaranId || ''}`)">
-                <td class="font-label-md text-deep-navy dark:text-ice-white">{{ k.kelas.nama }}</td>
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ k.kelas.nama }}</td>
                 <td>{{ k.kelas.waliKelas || '-' }}</td>
                 <td class="text-status-aman font-label-md">{{ k.aman }}</td>
                 <td class="text-yellow-700 font-label-md dark:text-yellow-300">{{ k.perhatian }}</td>
                 <td class="text-status-berisiko font-label-md">{{ k.berisiko }}</td>
                 <td class="text-status-abk font-label-md">{{ k.abk }}</td>
                 <td>
-                  <span class="material-symbols-outlined text-on-surface-variant dark:text-ice-white/50">chevron_right</span>
+                  <span class="material-symbols-outlined text-on-surface-variant dark:text-midnight-text/50">chevron_right</span>
                 </td>
               </tr>
             </tbody>

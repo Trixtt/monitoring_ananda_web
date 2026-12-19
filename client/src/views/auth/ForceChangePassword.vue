@@ -17,7 +17,7 @@
           <span class="material-symbols-outlined text-3xl">lock_reset</span>
         </span>
         <div>
-          <h1 class="font-headline-lg text-deep-navy dark:text-ice-white">Buat Password Baru</h1>
+          <h1 class="font-headline-lg text-deep-navy dark:text-midnight-text">Buat Password Baru</h1>
           <p class="page-subtitle">Sistem meminta Anda mengganti password awal sebelum digunakan.</p>
         </div>
       </div>
@@ -26,8 +26,8 @@
         <span class="w-16 h-16 rounded-full bg-status-aman/15 dark:bg-status-aman/20 text-status-aman flex items-center justify-center mx-auto mb-4">
           <span class="material-symbols-outlined text-4xl" data-fill="true">check_circle</span>
         </span>
-        <h2 class="font-headline-md text-deep-navy dark:text-ice-white mb-2">Password Berhasil Diperbarui</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60">
+        <h2 class="font-headline-md text-deep-navy dark:text-midnight-text mb-2">Password Berhasil Diperbarui</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted">
           Anda akan dialihkan ke halaman masuk secara otomatis. Silakan masuk kembali menggunakan password baru Anda.
         </p>
       </div>

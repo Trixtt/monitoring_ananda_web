@@ -3,7 +3,7 @@ export const kategoriSiswa = {
   perhatian: { label: 'Perlu Perhatian', bg: 'bg-status-perhatian/20', text: 'text-yellow-700 dark:text-yellow-300', dot: 'bg-status-perhatian', icon: 'priority_high' },
   berisiko: { label: 'Berisiko', bg: 'bg-status-berisiko/15', text: 'text-status-berisiko', dot: 'bg-status-berisiko', icon: 'warning' },
   abk: { label: 'ABK', bg: 'bg-status-abk/15', text: 'text-status-abk', dot: 'bg-status-abk', icon: 'accessibility_new' },
-  data_belum_lengkap: { label: 'Data Belum Lengkap', bg: 'bg-surface-container-low dark:bg-white/10', text: 'text-on-surface-variant dark:text-ice-white/70', dot: 'bg-on-surface-variant', icon: 'help_outline' }
+  data_belum_lengkap: { label: 'Data Belum Lengkap', bg: 'bg-surface-container-low dark:bg-white/10', text: 'text-on-surface-variant dark:text-midnight-muted', dot: 'bg-on-surface-variant', icon: 'help_outline' }
 }
 
 export function kategoriInfo(kode) {

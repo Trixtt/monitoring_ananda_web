@@ -26,10 +26,10 @@
               {{ a.status === 'publish' ? 'Terbit' : 'Draft' }}
             </span>
           </div>
-          <h3 class="font-title-lg text-deep-navy dark:text-ice-white line-clamp-2 mb-2">{{ a.judul }}</h3>
-          <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 text-sm line-clamp-2 mb-4">{{ a.isi }}</p>
-          <div class="flex items-center justify-between mt-auto pt-3 border-t border-surface-variant dark:border-white/10">
-            <span class="font-label-sm text-outline dark:text-ice-white/40">{{ tgl(a.updatedAt) }}</span>
+          <h3 class="font-title-lg text-deep-navy dark:text-midnight-text line-clamp-2 mb-2">{{ a.judul }}</h3>
+          <p class="font-body-md text-on-surface-variant dark:text-midnight-muted text-sm line-clamp-2 mb-4">{{ a.isi }}</p>
+          <div class="flex items-center justify-between mt-auto pt-3 border-t border-surface-variant dark:border-midnight-border">
+            <span class="font-label-sm text-outline dark:text-midnight-text/40">{{ tgl(a.updatedAt) }}</span>
             <div class="flex gap-1">
               <button class="btn-ghost !px-2" @click="openForm(a)" aria-label="Edit">
                 <span class="material-symbols-outlined text-[20px]">edit</span>

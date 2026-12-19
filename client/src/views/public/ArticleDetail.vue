@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-background dark:bg-deep-navy">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-midnight">
     <header class="bg-deep-navy text-white shadow-sm">
       <div class="container-site flex items-center justify-between h-16">
         <router-link to="/" class="flex items-center gap-2.5">
@@ -19,8 +19,8 @@
         </router-link>
 
         <div class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal mb-3">{{ artikel.kategori }}</div>
-        <h1 class="font-headline-lg text-deep-navy dark:text-ice-white mb-3">{{ artikel.judul }}</h1>
-        <p class="font-label-md text-outline dark:text-ice-white/50 mb-6">
+        <h1 class="font-headline-lg text-deep-navy dark:text-midnight-text mb-3">{{ artikel.judul }}</h1>
+        <p class="font-label-md text-outline dark:text-midnight-text/50 mb-6">
           {{ tgl(artikel.publishedAt) }} &middot; Oleh {{ artikel.author?.name || 'Admin' }}
         </p>
 
@@ -28,7 +28,7 @@
           <img :src="artikel.gambar" :alt="artikel.judul" width="1200" height="600" class="w-full max-h-96 object-cover" />
         </div>
 
-        <div class="card p-6 md:p-8 font-body-lg text-on-surface dark:text-ice-white whitespace-pre-wrap leading-8">
+        <div class="card p-6 md:p-8 font-body-lg text-on-surface dark:text-midnight-text whitespace-pre-wrap leading-8">
           {{ artikel.isi }}
         </div>
 

@@ -27,24 +27,24 @@
     <template v-else-if="siswa">
       <!-- Skor -->
       <div v-if="skor" class="card p-6">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Hasil Skoring SPK</h2>
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Hasil Skoring SPK</h2>
         <div v-if="skor.abk" class="rounded-lg bg-status-abk/10 border border-status-abk/30 p-4 font-body-md text-status-abk">
           Siswa dikecualikan dari skoring otomatis (status ABK). Gunakan pendekatan khusus sesuai catatan.
         </div>
         <template v-else>
           <div class="flex items-center justify-between mb-6">
             <div>
-              <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Skor Akhir</p>
-              <p class="font-headline-lg text-deep-navy dark:text-ice-white">{{ formatSkor(skor.skor) }}</p>
-              <p v-if="skor.provisional" class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">Berdasarkan data sementara.</p>
+              <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">Skor Akhir</p>
+              <p class="font-headline-lg text-deep-navy dark:text-midnight-text">{{ formatSkor(skor.skor) }}</p>
+              <p v-if="skor.provisional" class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">Berdasarkan data sementara.</p>
             </div>
             <StatusBadge :kode="skor.kategori.kode" :provisional="skor.provisional" />
           </div>
           <div class="space-y-4">
             <div v-for="b in breakdown" :key="b.label">
               <div class="flex justify-between font-label-md mb-1">
-                <span class="text-on-surface-variant dark:text-ice-white/60">{{ b.label }}</span>
-                <span class="text-deep-navy dark:text-ice-white">{{ persen(b.value) }}</span>
+                <span class="text-on-surface-variant dark:text-midnight-muted">{{ b.label }}</span>
+                <span class="text-deep-navy dark:text-midnight-text">{{ persen(b.value) }}</span>
               </div>
               <div class="h-2.5 rounded-full bg-surface-variant dark:bg-white/10 overflow-hidden">
                 <div class="h-full rounded-full bg-dark-teal transition-all" :style="{ width: persen(b.value) }"></div>
@@ -56,8 +56,8 @@
 
       <!-- Rekomendasi -->
       <div v-if="rekomendasi" class="card p-6 border-l-4" :class="borderRekomendasi">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-2">Rekomendasi Tindak Lanjut</h2>
-        <p class="font-body-md text-on-surface-variant dark:text-ice-white/60 mb-3">{{ rekomendasi.pesan }}</p>
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-2">Rekomendasi Tindak Lanjut</h2>
+        <p class="font-body-md text-on-surface-variant dark:text-midnight-muted mb-3">{{ rekomendasi.pesan }}</p>
         <ul class="space-y-2">
           <li v-for="r in rekomendasi.daftar" :key="r" class="flex items-start gap-2 font-body-md text-on-surface text-sm">
             <span class="material-symbols-outlined text-[18px] text-dark-teal mt-0.5">arrow_forward_ios</span>
@@ -66,13 +66,13 @@
         </ul>
       </div>
 
-      <div class="grid lg:grid-cols-2 gap-6">
+      <div class="grid lg:grid-cols-2 gap-6 items-stretch">
         <!-- Nilai -->
-        <div class="card overflow-hidden">
-          <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10">
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Riwayat Nilai</h2>
+        <div class="card overflow-hidden flex flex-col h-full">
+          <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border">
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Riwayat Nilai</h2>
           </div>
-          <div class="table-shell">
+          <div class="table-shell flex-1">
             <table class="table-base">
               <thead>
                 <tr>
@@ -85,12 +85,12 @@
               <tbody>
                 <tr v-for="n in nilai" :key="n.id">
                   <td>{{ formatTanggal(n.tanggal) }}</td>
-                  <td class="font-label-md text-deep-navy dark:text-ice-white">{{ n.judul }}</td>
+                  <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ n.judul }}</td>
                   <td>{{ n.mapel?.nama }}</td>
                   <td class="font-label-md">{{ n.nilai }}</td>
                 </tr>
                 <tr v-if="!nilai.length">
-                  <td colspan="4" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Belum ada nilai</td>
+                  <td colspan="4" class="text-center text-on-surface-variant dark:text-midnight-muted py-8">Belum ada nilai</td>
                 </tr>
               </tbody>
             </table>
@@ -98,38 +98,46 @@
         </div>
 
         <!-- Kehadiran -->
-        <div class="card overflow-hidden">
-          <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10">
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Rekap Kehadiran</h2>
+        <div class="card overflow-hidden flex flex-col h-full">
+          <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border">
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Rekap Kehadiran</h2>
           </div>
-          <div class="p-5 grid grid-cols-4 gap-3">
-            <div v-for="(r, key) in ringkasKehadiran" :key="key" class="text-center rounded-lg bg-surface-container-low dark:bg-white/5 p-3">
-              <p class="font-headline-md text-deep-navy dark:text-ice-white">{{ r }}</p>
-              <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 capitalize">{{ key }}</p>
+          <div class="flex-1 space-y-4">
+            <div class="px-5 pt-5">
+              <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-2">Ringkasan</p>
+              <div class="grid grid-cols-4 gap-3">
+                <div v-for="(r, key) in ringkasKehadiran" :key="key" class="text-center rounded-lg bg-surface-container-low dark:bg-white/5 p-3">
+                  <p class="font-headline-md text-deep-navy dark:text-midnight-text">{{ r }}</p>
+                  <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted capitalize">{{ key }}</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="px-5 pb-5 space-y-2">
-            <div v-for="k in kehadiran.slice(0, 10)" :key="k.id" class="flex items-center justify-between text-sm">
-              <span class="font-body-md text-on-surface-variant dark:text-ice-white/60">{{ formatTanggal(k.tanggal) }}</span>
-              <span class="badge" :class="kehadiranMap[k.status]?.cls">{{ kehadiranMap[k.status]?.label }}</span>
+            <div class="px-5 pb-5">
+              <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mb-2">Catatan terbaru</p>
+              <div class="space-y-2">
+                <div v-for="k in kehadiran.slice(0, 10)" :key="k.id" class="flex items-center justify-between text-sm">
+                  <span class="font-body-md text-on-surface-variant dark:text-midnight-muted">{{ formatTanggal(k.tanggal) }}</span>
+                  <span class="badge" :class="kehadiranMap[k.status]?.cls">{{ kehadiranMap[k.status]?.label }}</span>
+                </div>
+                <p v-if="!kehadiran.length" class="text-center text-on-surface-variant dark:text-midnight-muted py-6">Belum ada catatan kehadiran</p>
+              </div>
             </div>
-            <p v-if="!kehadiran.length" class="text-center text-on-surface-variant dark:text-ice-white/60 py-6">Belum ada catatan kehadiran</p>
           </div>
         </div>
       </div>
 
       <!-- Catatan Sikap -->
       <div class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Sikap</h2>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Sikap</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
               {{ skor?.detail?.jumlahCatatanSikap ?? sikap.length }} transaksi aktif pada periode ini.
             </p>
           </div>
           <div v-if="!skor?.abk" class="text-right">
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Rata-rata</p>
-            <p class="font-title-lg text-deep-navy dark:text-ice-white">
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">Rata-rata</p>
+            <p class="font-title-lg text-deep-navy dark:text-midnight-text">
               {{ formatRataSikap(skor?.detail?.rataRataSikap) }}
               <span v-if="skor?.detail?.predikatSikap" class="badge ml-1">
                 {{ skor.detail.predikatSikap.kode }} &middot; {{ skor.detail.predikatSikap.label }}
@@ -137,14 +145,14 @@
             </p>
           </div>
         </div>
-        <div v-if="!skor?.abk && skor?.detail?.variabelSikap" class="px-5 pt-4 grid grid-cols-2 md:grid-cols-3 gap-3 border-b border-surface-variant dark:border-white/10 pb-4">
+        <div v-if="!skor?.abk && skor?.detail?.variabelSikap" class="px-5 pt-4 grid grid-cols-2 md:grid-cols-3 gap-3 border-b border-surface-variant dark:border-midnight-border pb-4">
           <div
             v-for="(skorVariabel, variabel) in skor.detail.variabelSikap"
             :key="variabel"
-            class="rounded-xl border border-surface-variant dark:border-white/10 p-3"
+            class="rounded-xl border border-surface-variant dark:border-midnight-border p-3"
           >
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ variabel }}</p>
-            <p class="font-title-md text-deep-navy dark:text-ice-white">{{ Number(skorVariabel).toFixed(2) }}</p>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ variabel }}</p>
+            <p class="font-title-md text-deep-navy dark:text-midnight-text">{{ Number(skorVariabel).toFixed(2) }}</p>
           </div>
         </div>
         <div class="table-shell">
@@ -163,18 +171,18 @@
             <tbody>
               <tr v-for="s in sikap" :key="s.id">
                 <td>{{ formatTanggal(s.tanggal) }}</td>
-                <td class="font-label-md text-deep-navy dark:text-ice-white">{{ labelVariabelSikap(s) }}</td>
+                <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ labelVariabelSikap(s) }}</td>
                 <td class="capitalize">{{ labelJenisSikap(s) }}</td>
                 <td>{{ s.kategori }}</td>
                 <td>{{ labelDeltaSikap(s) }}</td>
-                <td class="text-on-surface-variant dark:text-ice-white/60">{{ s.keterangan || '-' }}</td>
+                <td class="text-on-surface-variant dark:text-midnight-muted">{{ s.keterangan || '-' }}</td>
                 <td>
-                  <span v-if="s.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-ice-white/60">Dibatalkan</span>
+                  <span v-if="s.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-midnight-muted">Dibatalkan</span>
                   <span v-else class="badge bg-status-aman/10 text-status-aman">Aktif</span>
                 </td>
               </tr>
               <tr v-if="!sikap.length">
-                <td colspan="7" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">
+                <td colspan="7" class="text-center text-on-surface-variant dark:text-midnight-muted py-8">
                   Belum ada catatan sikap pada periode ini.
                 </td>
               </tr>
@@ -320,3 +328,10 @@ async function saveAbk() {
 
 onMounted(load)
 </script>
+
+<style scoped>
+.table-shell .table-base thead th,
+.table-shell .table-base tbody td {
+  padding-block: 1.1rem;
+}
+</style>

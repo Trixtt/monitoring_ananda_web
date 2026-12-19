@@ -2,7 +2,7 @@
   <div>
     <label class="label" :for="id">{{ label }}</label>
     <div class="relative">
-      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant dark:text-ice-white/50">lock</span>
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant dark:text-midnight-text/50">lock</span>
       <input
         :id="id"
         v-model="model"
@@ -14,7 +14,7 @@
       />
       <button
         type="button"
-        class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-on-surface-variant dark:text-ice-white/50 hover:text-dark-teal dark:hover:text-light-teal transition-colors focus-visible:ring-2 focus-visible:ring-dark-teal"
+        class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-on-surface-variant dark:text-midnight-text/50 hover:text-dark-teal dark:hover:text-light-teal transition-colors focus-visible:ring-2 focus-visible:ring-dark-teal"
         :aria-label="visible ? 'Sembunyikan sandi' : 'Tampilkan sandi'"
         :aria-pressed="visible"
         @click="visible = !visible"

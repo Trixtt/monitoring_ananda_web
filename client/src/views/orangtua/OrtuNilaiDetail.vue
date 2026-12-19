@@ -13,8 +13,8 @@
 
     <template v-else>
       <div v-if="detail" class="card overflow-hidden">
-        <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between gap-3">
-          <h2 class="font-title-lg text-deep-navy dark:text-ice-white">{{ detail.mapel }}</h2>
+        <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between gap-3">
+          <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">{{ detail.mapel }}</h2>
           <span class="badge bg-dark-teal/10 text-dark-teal dark:bg-white/10 dark:text-light-teal">Rata-rata: {{ detail.rata }}</span>
         </div>
         <div class="table-shell">
@@ -32,7 +32,7 @@
                 <td>{{ i + 1 }}</td>
                 <td>{{ formatTanggal(n.tanggal) }}</td>
                 <td>{{ n.judul }}</td>
-                <td class="text-right font-label-md text-deep-navy dark:text-ice-white">{{ n.nilai }}</td>
+                <td class="text-right font-label-md text-deep-navy dark:text-midnight-text">{{ n.nilai }}</td>
               </tr>
             </tbody>
           </table>

@@ -27,14 +27,14 @@
           </thead>
           <tbody>
             <tr v-for="t in list" :key="t.id">
-              <td class="font-label-md text-deep-navy dark:text-ice-white">{{ t.nama }}</td>
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ t.nama }}</td>
               <td>
                 <span class="badge bg-dark-teal/10 text-dark-teal">{{ t.semesterAktif || 'Ganjil' }}</span>
               </td>
-              <td class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ rentangTeks(t) }}</td>
+              <td class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ rentangTeks(t) }}</td>
               <td>
                 <span v-if="t.isActive" class="badge bg-status-aman/15 text-status-aman">Aktif</span>
-                <span v-else class="badge bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-ice-white/60">Tidak aktif</span>
+                <span v-else class="badge bg-surface-container-low dark:bg-white/5 text-on-surface-variant dark:text-midnight-muted">Tidak aktif</span>
               </td>
               <td class="text-right whitespace-nowrap">
                 <button class="btn-secondary !py-1.5" @click="openForm(t)">
@@ -73,13 +73,13 @@
             <option value="Ganjil">Ganjil</option>
             <option value="Genap">Genap</option>
           </select>
-          <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">
             Perhitungan SAW dan laporan memakai semester ini secara default.
           </p>
         </div>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="space-y-3">
-            <p class="font-label-md text-deep-navy dark:text-ice-white">Semester Ganjil</p>
+            <p class="font-label-md text-deep-navy dark:text-midnight-text">Semester Ganjil</p>
             <div>
               <label class="label">Mulai</label>
               <input v-model="form.ganjilMulai" type="date" class="input" />
@@ -90,7 +90,7 @@
             </div>
           </div>
           <div class="space-y-3">
-            <p class="font-label-md text-deep-navy dark:text-ice-white">Semester Genap</p>
+            <p class="font-label-md text-deep-navy dark:text-midnight-text">Semester Genap</p>
             <div>
               <label class="label">Mulai</label>
               <input v-model="form.genapMulai" type="date" class="input" />

@@ -7,7 +7,7 @@
 
     <!-- Form generate -->
     <div class="card p-6">
-      <h2 class="font-title-lg text-deep-navy dark:text-ice-white mb-4">Generate Laporan</h2>
+      <h2 class="font-title-lg text-deep-navy dark:text-midnight-text mb-4">Generate Laporan</h2>
       <form @submit.prevent="generate" class="grid gap-4 md:grid-cols-2">
         <div>
           <label class="label" for="lbl-kelas">Kelas</label>
@@ -51,8 +51,8 @@
 
     <!-- Riwayat -->
     <div class="card overflow-hidden">
-      <div class="px-5 py-4 border-b border-surface-variant dark:border-white/10 flex items-center justify-between">
-        <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Riwayat Laporan</h2>
+      <div class="px-5 py-4 border-b border-surface-variant dark:border-midnight-border flex items-center justify-between">
+        <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Riwayat Laporan</h2>
         <span class="badge bg-ice-white dark:bg-white/10 text-dark-teal dark:text-light-teal">{{ riwayat.length }} laporan</span>
       </div>
       <div v-if="riwayatLoading && !riwayat.length"><LoadingState skeleton variant="table" /></div>
@@ -72,7 +72,7 @@
           </thead>
           <tbody>
             <tr v-for="l in riwayat" :key="l.id">
-              <td class="font-label-md text-deep-navy dark:text-ice-white">{{ l.judul }}</td>
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">{{ l.judul }}</td>
               <td>{{ l.kelasNama || 'Semua' }}</td>
               <td>{{ kategoriLabel(l.kategori) }}</td>
               <td>{{ periodeLabel(l) }}</td>
@@ -91,7 +91,7 @@
               </td>
             </tr>
             <tr v-if="!riwayat.length">
-              <td colspan="8" class="text-center text-on-surface-variant dark:text-ice-white/60 py-8">Belum ada laporan. Generate laporan pertama Anda.</td>
+              <td colspan="8" class="text-center text-on-surface-variant dark:text-midnight-muted py-8">Belum ada laporan. Generate laporan pertama Anda.</td>
             </tr>
           </tbody>
         </table>

@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-background dark:bg-deep-navy">
+  <div class="min-h-screen bg-background dark:bg-midnight">
     <!-- Sidebar (desktop) -->
     <aside
-      class="hidden lg:flex fixed inset-y-0 left-0 bg-deep-navy dark:bg-[#051238] flex-col z-40 transition-[width] duration-300 ease-in-out"
+      class="hidden lg:flex fixed inset-y-0 left-0 bg-deep-navy dark:bg-midnight-chrome flex-col z-40 transition-[width] duration-300 ease-in-out"
       :class="ui.collapsed ? 'w-sidebar-collapsed-width' : 'w-sidebar-width'"
     >
       <div class="h-16 flex items-center shrink-0 border-b border-white/10" :class="ui.collapsed ? 'justify-center' : 'gap-2.5 px-5'">
@@ -60,7 +60,7 @@
     <!-- Drawer (mobile) -->
     <transition name="fade">
       <div v-if="drawer" class="lg:hidden fixed inset-0 z-50 bg-deep-navy/50 backdrop-blur-sm" @click="drawer = false">
-        <div class="absolute inset-y-0 left-0 w-72 bg-deep-navy dark:bg-[#051238] text-white flex flex-col shadow-lift-md" @click.stop>
+        <div class="absolute inset-y-0 left-0 w-72 bg-deep-navy dark:bg-midnight-chrome text-white flex flex-col shadow-lift-md" @click.stop>
           <div class="h-16 flex items-center justify-between px-5 border-b border-white/10">
             <div class="flex items-center gap-2.5">
               <img src="/logo.svg" alt="SD Negeri 4 Keling" width="32" height="32" class="w-8 h-8 shrink-0" />
@@ -104,23 +104,23 @@
     <div class="transition-[padding] duration-300 ease-in-out" :class="ui.collapsed ? 'lg:pl-sidebar-collapsed-width' : 'lg:pl-sidebar-width'">
       <!-- Navbar -->
       <header
-        class="fixed top-0 right-0 left-0 z-30 h-16 bg-white/85 dark:bg-[#0a1a4a]/85 backdrop-blur-md border-b border-surface-variant/70 dark:border-white/10 transition-[left] duration-300 ease-in-out"
+        class="fixed top-0 right-0 left-0 z-30 h-16 bg-white/85 dark:bg-midnight-chrome/85 backdrop-blur-md border-b border-surface-variant/70 dark:border-midnight-border transition-[left] duration-300 ease-in-out"
         :class="ui.collapsed ? 'lg:left-sidebar-collapsed-width' : 'lg:left-sidebar-width'"
       >
         <div class="flex items-center justify-between h-full px-4 lg:px-8 gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <button class="lg:hidden p-2 -ml-2 rounded-lg text-deep-navy dark:text-ice-white hover:bg-surface-container-low dark:hover:bg-white/10" @click="drawer = true" aria-label="Buka menu">
+            <button class="lg:hidden p-2 -ml-2 rounded-lg text-deep-navy dark:text-midnight-text hover:bg-surface-container-low dark:hover:bg-white/10" @click="drawer = true" aria-label="Buka menu">
               <span class="material-symbols-outlined">menu</span>
             </button>
             <div class="min-w-0">
-              <p class="font-title-lg text-deep-navy dark:text-ice-white truncate leading-tight">{{ pageTitle }}</p>
-              <p class="hidden sm:block text-[12px] text-on-surface-variant dark:text-ice-white/60 leading-tight">{{ pageSubtitle }}</p>
+              <p class="font-title-lg text-deep-navy dark:text-midnight-text truncate leading-tight">{{ pageTitle }}</p>
+              <p class="hidden sm:block text-[12px] text-on-surface-variant dark:text-midnight-muted leading-tight">{{ pageSubtitle }}</p>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
             <button
-              class="p-2.5 rounded-full text-on-surface-variant dark:text-ice-white/80 hover:bg-surface-container-low dark:hover:bg-white/10 transition-colors"
+              class="p-2.5 rounded-full text-on-surface-variant dark:text-midnight-text/80 hover:bg-surface-container-low dark:hover:bg-white/10 transition-colors"
               @click="toggleTheme"
               :aria-label="theme.dark ? 'Mode terang' : 'Mode gelap'"
             >

@@ -3,7 +3,7 @@
     <div>
       <h1 class="page-title">Monitor Anak</h1>
       <p class="page-subtitle">{{ siswa?.nama }} &middot; Kelas {{ siswa?.kelas?.nama }} &middot; {{ tahunAjaran || '' }}</p>
-      <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60 mt-1">
+      <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">
         Pantau kehadiran dan perkembangan sikap Ananda. Catatan dibuat hanya saat ada kejadian atau bukti perbaikan perilaku.
       </p>
     </div>
@@ -27,14 +27,14 @@
       <div v-if="data?.rekapSikap" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-title-lg text-deep-navy dark:text-ice-white">Ringkasan Sikap</h2>
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+            <h2 class="font-title-lg text-deep-navy dark:text-midnight-text">Ringkasan Sikap</h2>
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
               Nilai enam variabel pada semester ini (skala 1,00&ndash;4,00).
             </p>
           </div>
           <div class="text-right">
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">Rata-rata / Predikat</p>
-            <p class="font-title-lg text-deep-navy dark:text-ice-white">
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">Rata-rata / Predikat</p>
+            <p class="font-title-lg text-deep-navy dark:text-midnight-text">
               {{ data.rekapSikap.rataRata != null ? Number(data.rekapSikap.rataRata).toFixed(2) : '-' }}
               <span v-if="data.rekapSikap.predikat" class="badge ml-1">
                 {{ data.rekapSikap.predikat.kode }} &middot; {{ data.rekapSikap.predikat.label }}
@@ -47,11 +47,11 @@
           <div
             v-for="item in data.rekapSikap.detail || []"
             :key="item.variabel"
-            class="rounded-xl border border-surface-variant dark:border-white/10 p-3"
+            class="rounded-xl border border-surface-variant dark:border-midnight-border p-3"
           >
-            <p class="font-label-sm text-on-surface-variant dark:text-ice-white/60">{{ item.variabel }}</p>
-            <p class="font-title-md text-deep-navy dark:text-ice-white">{{ Number(item.nilai).toFixed(2) }}</p>
-            <p class="font-body-sm text-on-surface-variant dark:text-ice-white/50">
+            <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted">{{ item.variabel }}</p>
+            <p class="font-title-md text-deep-navy dark:text-midnight-text">{{ Number(item.nilai).toFixed(2) }}</p>
+            <p class="font-body-sm text-on-surface-variant dark:text-midnight-text/50">
               {{ item.jumlahPengurangan }} pengurangan &middot; {{ item.jumlahPemulihan }} pemulihan
             </p>
           </div>
@@ -60,14 +60,15 @@
         <p v-if="data.rekapSikap.belumDikonfigurasi" class="font-label-sm text-status-perhatian">
           Sebagian besaran pengurangan/pemulihan belum dikonfigurasi oleh sekolah, sehingga belum memengaruhi nilai.
         </p>
-        <p v-else-if="data.rekapSikap.tanpaCatatan" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+        <p v-else-if="data.rekapSikap.tanpaCatatan" class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
           Belum ada transaksi sikap pada semester ini. Catatan dibuat hanya saat ada kejadian atau bukti perkembangan.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
         <!-- Kalender Kehadiran -->
         <ContributionCalendar
+          class="h-full flex flex-col"
           title="Kehadiran"
           :tahun="tahun"
           :bulan="bulan"
@@ -79,6 +80,7 @@
 
         <!-- Kalender Catatan Sikap -->
         <ContributionCalendar
+          class="h-full flex flex-col"
           title="Catatan Sikap"
           :tahun="tahun"
           :bulan="bulan"
@@ -92,59 +94,59 @@
       <!-- Panel detail kehadiran -->
       <div v-if="detailKehadiran" class="card p-5">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-title-md text-deep-navy dark:text-ice-white">{{ formatTanggal(detailKehadiran.tanggal) }}</h2>
+          <h2 class="font-title-md text-deep-navy dark:text-midnight-text">{{ formatTanggal(detailKehadiran.tanggal) }}</h2>
           <button class="icon-btn" @click="detailKehadiran = null">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-        <p v-if="detailKehadiran.kosong" class="font-body-md text-on-surface-variant dark:text-ice-white/60">
+        <p v-if="detailKehadiran.kosong" class="font-body-md text-on-surface-variant dark:text-midnight-muted">
           Belum ada catatan kehadiran untuk hari ini. Data akan diisi oleh wali kelas setelah hari berjalan.
         </p>
         <template v-else>
           <span class="badge" :class="statusBadge(detailKehadiran.status).cls">{{ statusBadge(detailKehadiran.status).label }}</span>
-          <p v-if="detailKehadiran.keterangan" class="mt-3 font-body-md text-on-surface-variant dark:text-ice-white/60">
+          <p v-if="detailKehadiran.keterangan" class="mt-3 font-body-md text-on-surface-variant dark:text-midnight-muted">
             Keterangan: {{ detailKehadiran.keterangan }}
           </p>
-          <p v-else class="mt-3 font-body-sm text-on-surface-variant dark:text-ice-white/40">Tidak ada keterangan tambahan.</p>
+          <p v-else class="mt-3 font-body-sm text-on-surface-variant dark:text-midnight-text/40">Tidak ada keterangan tambahan.</p>
         </template>
       </div>
 
       <!-- Panel detail sikap -->
       <div v-if="detailSikap" class="card p-5">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-title-md text-deep-navy dark:text-ice-white">{{ formatTanggal(detailSikap.tanggal) }}</h2>
+          <h2 class="font-title-md text-deep-navy dark:text-midnight-text">{{ formatTanggal(detailSikap.tanggal) }}</h2>
           <button class="icon-btn" @click="detailSikap = null">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-        <p v-if="detailSikap.kosong" class="font-body-md text-on-surface-variant dark:text-ice-white/60">
+        <p v-if="detailSikap.kosong" class="font-body-md text-on-surface-variant dark:text-midnight-muted">
           Tidak ada catatan sikap pada tanggal ini.
         </p>
         <template v-else>
-          <div v-for="(item, i) in detailSikap.daftar" :key="item.id || i" class="py-2 border-b border-surface-variant dark:border-white/10 last:border-0">
+          <div v-for="(item, i) in detailSikap.daftar" :key="item.id || i" class="py-2 border-b border-surface-variant dark:border-midnight-border last:border-0">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <p class="font-label-md text-deep-navy dark:text-ice-white">
+                <p class="font-label-md text-deep-navy dark:text-midnight-text">
                   {{ item.kategori }}
-                  <span class="font-body-sm text-on-surface-variant dark:text-ice-white/60">
+                  <span class="font-body-sm text-on-surface-variant dark:text-midnight-muted">
                     &middot; {{ item.legacy ? 'Arsip lama' : (item.variabel || 'Kehadiran') }}
                   </span>
                 </p>
-                <p v-if="item.legacy" class="font-label-sm text-on-surface-variant dark:text-ice-white/50">
+                <p v-if="item.legacy" class="font-label-sm text-on-surface-variant dark:text-midnight-text/50">
                   Catatan sebelum rubrik enam variabel. Tidak dihitung pada nilai baru.
                 </p>
-                <p v-else-if="item.variabel" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                <p v-else-if="item.variabel" class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
                   {{ item.jenisTransaksi === 'pemulihan' ? 'Pemulihan' : 'Pengurangan' }}
                   <template v-if="item.delta != null"> {{ Number(item.delta).toFixed(2) }} poin</template>
                   <template v-else> &middot; besaran belum dikonfigurasi</template>
                 </p>
-                <p v-else-if="item.bolos" class="font-label-sm text-on-surface-variant dark:text-ice-white/60">
+                <p v-else-if="item.bolos" class="font-label-sm text-on-surface-variant dark:text-midnight-muted">
                   Tercatat sebagai informasi kehadiran; tidak mengurangi nilai sikap.
                 </p>
               </div>
-              <span v-if="item.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-ice-white/60">Dibatalkan</span>
+              <span v-if="item.status === 'void'" class="badge bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-midnight-muted">Dibatalkan</span>
             </div>
-            <p v-if="item.keterangan" class="font-body-md text-on-surface-variant dark:text-ice-white/60">Keterangan: {{ item.keterangan }}</p>
+            <p v-if="item.keterangan" class="font-body-md text-on-surface-variant dark:text-midnight-muted">Keterangan: {{ item.keterangan }}</p>
           </div>
         </template>
       </div>
@@ -230,7 +232,7 @@ function statusBadge(status) {
     izin: { label: 'Izin', cls: 'bg-yellow-400/15 text-yellow-700' },
     sakit: { label: 'Sakit', cls: 'bg-yellow-400/15 text-yellow-700' },
     alpa: { label: 'Alpa', cls: 'bg-status-berisiko/10 text-status-berisiko' }
-  }[status] || { label: status, cls: 'bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-ice-white/60' }
+  }[status] || { label: status, cls: 'bg-surface-container-low dark:bg-white/10 text-on-surface-variant dark:text-midnight-muted' }
 }
 
 function pilihKehadiran(date, info) {

@@ -32,7 +32,7 @@
             <tr v-for="item in list" :key="item.siswa.id" class="cursor-pointer" @click="$router.push(`/guru/siswa/${item.siswa.id}`)">
               <td>{{ item.siswa.nomorAbsen }}</td>
               <td>{{ item.siswa.nisn }}</td>
-              <td class="font-label-md text-deep-navy dark:text-ice-white">
+              <td class="font-label-md text-deep-navy dark:text-midnight-text">
                 <span class="inline-flex items-center gap-2">
                   {{ item.siswa.nama }}
                   <span v-if="item.siswa.statusABK" class="badge bg-status-abk/15 text-status-abk">ABK</span>
@@ -41,9 +41,9 @@
               <td>{{ item.siswa.jenisKelamin }}</td>
               <td class="font-label-md">{{ item.skor.abk ? '-' : formatSkor(item.skor.skor) }}</td>
               <td><StatusBadge :kode="item.skor.kategori.kode" :provisional="item.skor.provisional" /></td>
-              <td class="text-on-surface-variant dark:text-ice-white/60">{{ item.skor.abk ? '-' : (item.skor.detail?.rataNilai ? '—' : 'Belum ada nilai') }}</td>
+              <td class="text-on-surface-variant dark:text-midnight-muted">{{ item.skor.abk ? '-' : (item.skor.detail?.rataNilai ? '—' : 'Belum ada nilai') }}</td>
               <td>
-                <span class="material-symbols-outlined text-on-surface-variant dark:text-ice-white/60">chevron_right</span>
+                <span class="material-symbols-outlined text-on-surface-variant dark:text-midnight-muted">chevron_right</span>
               </td>
             </tr>
           </tbody>
