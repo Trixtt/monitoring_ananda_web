@@ -159,7 +159,16 @@ async function main() {
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
     if (err?.name === 'MulterError') {
-      return res.status(400).json({ message: err.message })
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ message: 'Ukuran file melebihi batas yang diizinkan.' })
+      }
+      if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+        return res.status(400).json({ message: 'Hanya boleh mengunggah 1 file.' })
+      }
+      if (err.code === 'LIMIT_FIELD_COUNT' || err.code === 'LIMIT_PART_COUNT') {
+        return res.status(400).json({ message: 'Data unggahan tidak valid.' })
+      }
+      return res.status(400).json({ message: 'Unggahan file tidak valid.' })
     }
 
     const status = Number(err?.status || err?.statusCode) || 500

@@ -11,6 +11,37 @@
       </button>
     </div>
 
+    <div class="card p-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="w-full sm:w-72">
+          <label class="label" for="cari-artikel">Cari Judul</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[20px] absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-midnight-muted">search</span>
+            <input
+              id="cari-artikel"
+              v-model="q"
+              type="search"
+              class="input pl-10"
+              placeholder="Cari judul artikel..."
+              @keyup.enter="load"
+              @search="load"
+            />
+          </div>
+        </div>
+        <div class="w-full sm:w-52">
+          <label class="label" for="filter-status-artikel">Status</label>
+          <select id="filter-status-artikel" v-model="filterStatus" class="input" @change="load">
+            <option value="">Semua Status</option>
+            <option value="publish">Terbit</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+        <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted pb-2">
+          Menampilkan {{ list.length }} artikel.
+        </p>
+      </div>
+    </div>
+
     <div v-if="loading && !list.length"><LoadingState skeleton variant="table" /></div>
 
     <div v-else-if="list.length" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -43,7 +74,12 @@
       </div>
     </div>
 
-    <EmptyState v-else title="Belum ada artikel" message="Tulis artikel baru untuk ditampilkan di halaman depan." icon="article" />
+    <EmptyState
+      v-else
+      :title="q.trim() || filterStatus ? 'Artikel tidak ditemukan' : 'Belum ada artikel'"
+      :message="q.trim() || filterStatus ? 'Tidak ada artikel yang cocok dengan pencarian atau filter ini.' : 'Tulis artikel baru untuk ditampilkan di halaman depan.'"
+      :icon="q.trim() || filterStatus ? 'search_off' : 'article'"
+    />
 
     <ModalDialog v-if="form.open" :title="form.id ? 'Edit Artikel' : 'Tulis Artikel'" @close="form.open = false">
       <form @submit.prevent="save" class="space-y-4">
@@ -72,7 +108,16 @@
         </div>
         <div>
           <label class="label">Gambar Sampul</label>
-          <input type="file" accept="image/*" class="input file:mr-3 file:btn-secondary" @change="onFile" />
+          <input
+            ref="fileInput"
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            class="input file:mr-3 file:btn-secondary"
+            @change="onFile"
+          />
+          <p class="font-label-sm text-on-surface-variant dark:text-midnight-muted mt-1">
+            Format PNG/JPG/GIF/WEBP, ukuran maksimal {{ MAX_IMAGE_MB }} MB.
+          </p>
           <img v-if="preview" :src="preview" width="400" height="128" class="mt-3 h-32 w-full object-cover rounded-lg" />
         </div>
         <div class="flex justify-end gap-3 pt-2">
@@ -113,6 +158,13 @@ const saving = ref(false)
 const hapus = ref(null)
 const file = ref(null)
 const preview = ref('')
+const filterStatus = ref('')
+const q = ref('')
+const fileInput = ref(null)
+
+const MAX_IMAGE_MB = 2
+const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024
+const TIPE_GAMBAR = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 
 const kosong = { open: false, id: null, judul: '', kategori: 'Kegiatan', isi: '', status: 'draft' }
 const form = ref({ ...kosong })
@@ -127,19 +179,41 @@ function openForm(a) {
     : { ...kosong, open: true }
   file.value = null
   preview.value = a?.gambar || ''
+  if (fileInput.value) fileInput.value.value = ''
 }
 
 function onFile(e) {
-  file.value = e.target.files[0] || null
-  if (file.value) {
-    preview.value = URL.createObjectURL(file.value)
+  const picked = e.target.files[0] || null
+  if (!picked) {
+    file.value = null
+    return
   }
+
+  if (!TIPE_GAMBAR.includes((picked.type || '').toLowerCase())) {
+    toast.error('Format gambar harus PNG, JPG, GIF, atau WEBP.')
+    e.target.value = ''
+    file.value = null
+    return
+  }
+
+  if (picked.size > MAX_IMAGE_BYTES) {
+    toast.error(`Ukuran gambar maksimal ${MAX_IMAGE_MB} MB.`)
+    e.target.value = ''
+    file.value = null
+    return
+  }
+
+  file.value = picked
+  preview.value = URL.createObjectURL(picked)
 }
 
 async function load() {
   loading.value = true
   try {
-    const { data } = await api.get('/artikel?limit=50')
+    const params = { limit: 50, status: filterStatus.value || 'all' }
+    const keyword = q.value.trim()
+    if (keyword) params.q = keyword
+    const { data } = await api.get('/artikel', { params })
     list.value = data.list
   } finally {
     loading.value = false
@@ -166,6 +240,7 @@ async function save() {
     form.value = { ...kosong }
     file.value = null
     preview.value = ''
+    if (fileInput.value) fileInput.value.value = ''
     load()
   } catch (e) {
     toast.error(e.response?.data?.message || 'Gagal menyimpan artikel.')

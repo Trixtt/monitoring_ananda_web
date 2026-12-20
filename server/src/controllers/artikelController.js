@@ -29,8 +29,13 @@ export async function listArtikel(req, res) {
   const offset = (page - 1) * limit
 
   const where = {}
-  if (isAdmin && status && STATUS.includes(status)) {
-    where.status = status
+  if (isAdmin) {
+    if (status && STATUS.includes(status)) where.status = status
+    else if (status === 'all') {
+      // tampilkan semua (draft + publish)
+    } else {
+      where.status = 'publish'
+    }
   } else {
     where.status = 'publish'
   }

@@ -47,7 +47,11 @@ export const env = {
   appDomain: process.env.APP_DOMAIN || 'http://localhost:5175',
   corsOrigins: corsOrigin.split(',').map((s) => s.trim()).filter(Boolean),
   uploadDir: path.resolve(serverRoot, process.env.UPLOAD_DIR || 'uploads'),
-  uploadMaxBytes: angka(process.env.UPLOAD_MAX_BYTES, 5 * 1024 * 1024),
+  // Batas ukuran upload: foto/gambar 2 MB, file/dokumen 20 MB.
+  uploadImageMaxBytes: angka(process.env.UPLOAD_IMAGE_MAX_BYTES ?? process.env.UPLOAD_MAX_BYTES, 2 * 1024 * 1024),
+  uploadFileMaxBytes: angka(process.env.UPLOAD_FILE_MAX_BYTES, 20 * 1024 * 1024),
+  // Alias kompatibilitas untuk kode lama (gambar).
+  uploadMaxBytes: angka(process.env.UPLOAD_IMAGE_MAX_BYTES ?? process.env.UPLOAD_MAX_BYTES, 2 * 1024 * 1024),
   jsonLimit: process.env.JSON_LIMIT || '1mb',
   urlencodedLimit: process.env.URLENCODED_LIMIT || '100kb',
   backupDir: path.resolve(serverRoot, process.env.BACKUP_DIR || 'backups'),

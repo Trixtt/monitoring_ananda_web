@@ -20,7 +20,7 @@ const MIME_GAMBAR = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp
 
 const uploadGambar = multer({
   storage,
-  limits: { fileSize: env.uploadMaxBytes, files: 1, fields: 20 },
+  limits: { fileSize: env.uploadImageMaxBytes, files: 1, fields: 20 },
   fileFilter: (req, file, cb) => {
     const okExt = /\.(png|jpe?g|gif|webp)$/i.test(file.originalname || '')
     const okMime = MIME_GAMBAR.has((file.mimetype || '').toLowerCase())
@@ -93,9 +93,23 @@ async function validasiIsiGambar(req, res, next) {
   }
 }
 
+function pesanLimitUkuran(maxBytes, label = 'file') {
+  const maxMb = Math.round((maxBytes / (1024 * 1024)) * 10) / 10
+  return `Ukuran ${label} melebihi batas ${maxMb} MB.`
+}
+
 export function uploadGambarSingle(req, res, next) {
   uploadGambar.single('file')(req, res, (err) => {
-    if (err) return next(err)
+    if (err) {
+      if (err?.code === 'LIMIT_FILE_SIZE') {
+        err.message = pesanLimitUkuran(env.uploadImageMaxBytes, 'gambar')
+        err.status = 400
+      } else if (err?.code === 'LIMIT_FILE_COUNT' || err?.code === 'LIMIT_UNEXPECTED_FILE') {
+        err.message = 'Hanya boleh mengunggah 1 file gambar.'
+        err.status = 400
+      }
+      return next(err)
+    }
     return validasiIsiGambar(req, res, next)
   })
 }
